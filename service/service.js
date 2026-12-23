@@ -33,7 +33,7 @@
     return;
   }
 
-  var SERVICE_VERSION = '1.3.0';
+  var SERVICE_VERSION = '1.4.0';
   var DEFAULT_PORTS = [8787, 8788, 8789, 8790];
   var activePort = 8787;
 
@@ -1525,6 +1525,21 @@
     return tryNext();
   }
 
+  function fetchSingleModule(sourceUrl, providerValue, folderPath, moduleName, timeoutMs) {
+    var cleanBase = String(sourceUrl || '').replace(/\/+$/, '');
+    var relPath = folderPath
+      ? String(folderPath).split('/').filter(Boolean).join('/')
+      : ('dist/' + providerValue);
+    var cdnBase = toJsDelivrBase(cleanBase);
+    var urls = [];
+    if (cdnBase) urls.push(cdnBase + '/' + relPath + '/' + moduleName + '.js');
+    urls.push(cleanBase + '/' + relPath + '/' + moduleName + '.js');
+    // Retry once if the first pass fails on flaky TV Wi-Fi
+    return fetchTextWithFallback(urls, timeoutMs || 12000).catch(function () {
+      return fetchTextWithFallback(urls, timeoutMs || 14000);
+    });
+  }
+
   function installProviderModules(baseUrl, prov, folderPath) {
     var cleanBase = String(baseUrl || '').replace(/\/+$/, '');
     var relPath = folderPath
@@ -1537,7 +1552,7 @@
     var modules = {};
     var errors = [];
 
-    // Download sequentially (1-2 at a time) so low-power Samsung TV Wi-Fi/TLS never times out!
+    // Download sequentially (1 at a time) with 1 retry for core files so TV Wi-Fi never drops meta.js/stream.js!
     var idx = 0;
     function nextFile() {
       if (idx >= allFiles.length) return PromiseImpl.resolve(modules);
@@ -1546,7 +1561,13 @@
       var urls = [];
       if (cdnBase) urls.push(cdnBase + '/' + relPath + '/' + name + '.js');
       urls.push(cleanBase + '/' + relPath + '/' + name + '.js');
-      return fetchTextWithFallback(urls, isOpt ? 7000 : 12000).then(function (res) {
+      var attempt = fetchTextWithFallback(urls, isOpt ? 7000 : 12000);
+      if (!isOpt) {
+        attempt = attempt.catch(function () {
+          return fetchTextWithFallback(urls, 14000);
+        });
+      }
+      return attempt.then(function (res) {
         modules[name] = res.text;
         return nextFile();
       }).catch(function (err) {
@@ -2364,13 +2385,14 @@
             version: prov.version || '1.0',
             type: prov.type || 'global',
             icon: prov.icon || '',
+            path: prov.path || '',
             disabled: false,
             sourceUrl: src.url,
             modules: modules,
             installedAt: Date.now()
           };
           scheduleSaveStore();
-          sendJson(res, 200, { ok: true, key: key, modules: Object.keys(modules) });
+          sendJson(res, 200, { ok: true, key: key, modules: Object.keys(modules), warnings: resObj.errors });
         }).catch(function (e) {
           sendJson(res, 500, { error: e.message || String(e) });
         });
@@ -2425,7 +2447,19 @@
           var key = author + '::' + value;
           var rec = storeData.providers[key];
           if (!rec) return sendJson(res, 404, { error: 'Provider not installed: ' + key });
-          execPromise = executeExternalProviderModule(rec, moduleName, fnName, args);
+          // Auto self-heal: if a provider module (like meta.js or stream.js) was missing due to an earlier timeout, fetch it automatically on-demand!
+          if ((!rec.modules || !rec.modules[moduleName]) && rec.sourceUrl) {
+            execPromise = fetchSingleModule(rec.sourceUrl, rec.value, rec.path || '', moduleName, 14000).then(function (fetched) {
+              if (!rec.modules) rec.modules = {};
+              rec.modules[moduleName] = fetched.text;
+              scheduleSaveStore();
+              return executeExternalProviderModule(rec, moduleName, fnName, args);
+            }).catch(function (fetchErr) {
+              throw new Error('Provider ' + value + ' is missing module "' + moduleName + '" and auto-download failed: ' + (fetchErr && fetchErr.message ? fetchErr.message : String(fetchErr)));
+            });
+          } else {
+            execPromise = executeExternalProviderModule(rec, moduleName, fnName, args);
+          }
         }
 
         execPromise.then(function (result) {

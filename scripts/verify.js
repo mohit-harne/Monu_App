@@ -177,6 +177,8 @@ function checkNoModernSyntax(filePath, label) {
     } else if (q.url.indexOf('/manifest.json') === 0) {
       s.setHeader('Content-Type', 'application/json');
       s.end(JSON.stringify([{ display_name: 'Mock Vega', value: 'mock', version: '1.0', type: 'global' }]));
+    } else if (q.url.indexOf('/dist/mock/meta.js') === 0) {
+      s.end('exports.getMeta = function(args) { return Promise.resolve({ title: "Healed " + args.link, image: "", synopsis: "Auto-healed!", type: "movie", linkList: [] }); };');
     } else if (q.url.indexOf('/dist/mock/catalog.js') === 0) {
       s.end('exports.catalog = [{ title: "Featured", filter: "home" }]; exports.genres = [];');
     } else if (q.url.indexOf('/dist/mock/posts.js') === 0) {
@@ -225,9 +227,11 @@ function checkNoModernSyntax(filePath, label) {
   assert.ok(inst.data.ok && inst.data.modules.indexOf('posts') !== -1);
   var callRes = await postJson(BASE + '/api/provider/call', { author: mf.data.source.author, value: 'mock', module: 'posts', fn: 'getPosts', args: { filter: 'home', page: 1 } });
   assert.ok(callRes.data.ok && callRes.data.result[0].title === 'Demo Movie' && callRes.data.result[0].link.length === 8, 'Provider call failed: ' + JSON.stringify(callRes.data));
+  var healRes = await postJson(BASE + '/api/provider/call', { author: mf.data.source.author, value: 'mock', module: 'meta', fn: 'getMeta', args: { link: '42' } });
+  assert.ok(healRes.data.ok && healRes.data.result.title === 'Healed 42', 'Auto self-heal meta failed: ' + JSON.stringify(healRes.data));
   await postJson(BASE + '/api/provider/remove', { author: mf.data.source.author, value: 'mock' });
   mockSrv.close();
-  console.log('PASS external Vega provider lifecycle + full cheerio DOM regression:', JSON.stringify(callRes.data.result));
+  console.log('PASS external Vega provider lifecycle + cheerio DOM + auto self-heal meta:', JSON.stringify(callRes.data.result));
 
   console.log('\n=== ALL VERIFICATION CHECKS PASSED! ===');
   process.exit(0);

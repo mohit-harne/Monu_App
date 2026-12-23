@@ -45,20 +45,34 @@ button, input {
 
 .hidden { display: none !important; }
 
-/* Focus style - unmistakably crisp from 10 feet away */
+/* Focus style - lightweight & high-contrast for low-RAM Samsung TVs */
 [data-focus] {
-  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+  transition: transform 0.1s ease, border-color 0.1s ease;
   outline: none;
 }
 .focused {
   border-color: var(--accent) !important;
-  box-shadow: 0 0 0 3px var(--accent), 0 12px 32px rgba(0, 0, 0, 0.65) !important;
-  transform: scale(1.045);
+  box-shadow: 0 0 0 3px var(--accent) !important;
+  transform: scale(1.03);
+  will-change: transform;
   z-index: 20 !important;
 }
-.rail-item.focused, .chip.focused, .btn.focused, .kb-key.focused, .ep-row.focused, .prov-card.focused, .set-row.focused {
-  transform: scale(1.03);
+.btn-primary.focused {
+  background: var(--accent) !important;
+  color: var(--accent-text) !important;
+  box-shadow: 0 0 0 3px #111115, 0 0 0 6px var(--accent) !important;
 }
+.rail-item.focused, .chip.focused, .btn.focused, .kb-key.focused, .ep-row.focused, .prov-card.focused, .set-row.focused {
+  transform: scale(1.02);
+}
+.rail-item .icon svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+  margin: 0 auto;
+}
+.section { contain: layout style; }
+.poster-card { contain: layout style paint; }
 
 /* Splash Screen */
 #splash {
@@ -555,12 +569,10 @@ button, input {
 }
 .info-bg {
   position: fixed;
-  top: 0; left: 0; right: 0; height: 65%;
+  top: 0; left: 0; right: 0; height: 60%;
   background-size: cover;
   background-position: center 20%;
-  opacity: 0.28;
-  filter: blur(8px);
-  -webkit-filter: blur(8px);
+  opacity: 0.22;
   pointer-events: none;
 }
 .info-grad {
@@ -790,11 +802,11 @@ button, input {
       </div>
     </div>
 
-    <div class="rail-item active" data-focus="rail" data-nav="home"><span class="icon">&#8962;</span>Home</div>
-    <div class="rail-item" data-focus="rail" data-nav="search"><span class="icon">&#128269;</span>Search</div>
-    <div class="rail-item" data-focus="rail" data-nav="providers"><span class="icon">&#9881;</span>Providers</div>
-    <div class="rail-item" data-focus="rail" data-nav="library"><span class="icon">&#9733;</span>Library</div>
-    <div class="rail-item" data-focus="rail" data-nav="settings"><span class="icon">&#9889;</span>Settings</div>
+    <div class="rail-item active" data-focus="rail" data-nav="home"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg></span>Home</div>
+    <div class="rail-item" data-focus="rail" data-nav="search"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>Search</div>
+    <div class="rail-item" data-focus="rail" data-nav="providers"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>Providers</div>
+    <div class="rail-item" data-focus="rail" data-nav="library"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2.5 15 9 22 9.8 16.8 14.5 18.2 21.5 12 18 5.8 21.5 7.2 14.5 2 9.8 9 9"/></svg></span>Library</div>
+    <div class="rail-item" data-focus="rail" data-nav="settings"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>Settings</div>
 
     <div class="rail-spacer"></div>
     <div class="rail-status" id="rail-status">
@@ -887,7 +899,7 @@ button, input {
 (function () {
   'use strict';
 
-  var APP_VERSION = '1.3.0';
+  var APP_VERSION = '1.4.0';
   var SERVICE_PORTS = [8787, 8788, 8789, 8790];
   var SERVICE_URL = 'http://127.0.0.1:8787';
   var SERVICE_INFO = null;
@@ -1338,7 +1350,7 @@ button, input {
     var meta = escHtml(metaParts.join(' \u2022 ') || (post.tag || ''));
     var tag = post.tag ? '<div class="poster-tag">' + escHtml(post.tag) + '</div>' : '';
     var img = post.image
-      ? '<img src="' + escHtml(post.image) + '" data-orig="' + escHtml(post.image) + '" referrerpolicy="no-referrer" onerror="window.__monuImgErr(this)" />'
+      ? '<img loading="lazy" decoding="async" src="' + escHtml(post.image) + '" data-orig="' + escHtml(post.image) + '" referrerpolicy="no-referrer" onerror="window.__monuImgErr(this)" />'
       : '';
     var prog = (progressPct && progressPct > 1)
       ? '<div class="poster-progress"><div class="poster-progress-bar" style="width:' + Math.min(100, Math.round(progressPct)) + '%"></div></div>'
@@ -1383,15 +1395,14 @@ button, input {
         var cat = cached.catalog[c];
         var posts = cached.rows[c] || [];
         if (posts.length === 0 && !homeData.loading) continue;
-        // In All-Providers mode show up to 4 rows for custom providers (Latest, Web Series, Hollywood, Bollywood/South) and 1 row for built-ins
-        var rowCap = p.builtin ? 1 : 4;
-        if (state.homeScope === 'all' && c >= rowCap) continue;
+        // Low-RAM TV optimization: in All-Providers mode show top 2 rows per provider (click provider tab for ALL rows!)
+        if (state.homeScope === 'all' && c >= 2) continue;
         sections.push({
           title: state.homeScope === 'all' ? (cat.title + ' \u2022 ' + (p.display_name || p.value)) : cat.title,
           rawTitle: cat.title,
           filter: cat.filter,
           provider: p,
-          posts: posts
+          posts: posts.slice(0, 12) // Cap tiles per row on Home for smooth TV scrolling (See All shows everything!)
         });
         if (c === 0 && posts.length > 0) {
           heroes.push({ post: posts[0], provider: p });
@@ -1420,23 +1431,32 @@ button, input {
   function loadProviderIntoCache(prov, force, onUpdate) {
     var pk = provKey(prov);
     var existing = providerCache[pk];
+    var targetIsSingle = state.homeScope !== 'all';
     if (!force && existing && (Date.now() - existing.time) < CACHE_TTL_MS && existing.catalog.length > 0) {
-      return onUpdate(false);
+      // If user clicked a separate provider tab and we only loaded 2 rows in All-Providers mode, fetch remaining rows now!
+      var hasAllRows = !targetIsSingle || existing.fullLoaded;
+      if (hasAllRows) return onUpdate(false);
     }
     apiCallProvider(prov, 'catalog', null, {}, function (err, catRes) {
       if (err) {
-        providerCache[pk] = { time: Date.now(), catalog: [], genres: [], rows: {}, error: err.message };
+        providerCache[pk] = { time: Date.now(), catalog: [], genres: [], rows: {}, error: err.message, fullLoaded: false };
+        if (state.homeScope === pk) homeData.error = err.message;
         return onUpdate(false);
       }
       var catalog = (catRes && Array.isArray(catRes.catalog)) ? catRes.catalog : [];
       var genres = (catRes && Array.isArray(catRes.genres)) ? catRes.genres : [];
-      var entry = { time: Date.now(), catalog: catalog, genres: genres, rows: {}, error: '' };
+      var entry = { time: Date.now(), catalog: catalog, genres: genres, rows: {}, error: '', fullLoaded: targetIsSingle || catalog.length <= 2 };
       providerCache[pk] = entry;
-      if (catalog.length === 0) return onUpdate(false);
+      if (catalog.length === 0) {
+        if (state.homeScope === pk) homeData.error = 'Provider returned an empty catalog.';
+        return onUpdate(false);
+      }
 
-      // In All-Providers mode load up to 4 rows for custom providers, 1 row for built-in open-media providers
-      var maxRows = state.homeScope === 'all' ? Math.min(catalog.length, prov.builtin ? 1 : 4) : catalog.length;
+      // Low-RAM TV optimization: 2 rows per provider in All-Providers mode, ALL rows when viewing a single provider tab
+      var maxRows = targetIsSingle ? catalog.length : Math.min(catalog.length, 2);
       var rem = maxRows;
+      var rowErrs = 0;
+      var lastRowErr = '';
       for (var i = 0; i < maxRows; i++) {
         (function (idx) {
           apiCallProvider(prov, 'posts', 'getPosts', {
@@ -1444,8 +1464,18 @@ button, input {
             page: 1,
             providerValue: prov.value
           }, function (pErr, posts) {
-            entry.rows[idx] = (!pErr && Array.isArray(posts)) ? posts : [];
+            if (pErr) {
+              rowErrs++;
+              lastRowErr = pErr.message || String(pErr);
+              entry.rows[idx] = [];
+            } else {
+              entry.rows[idx] = Array.isArray(posts) ? posts : [];
+            }
             rem--;
+            if (rem === 0 && rowErrs === maxRows && state.homeScope === pk) {
+              entry.error = lastRowErr;
+              homeData.error = lastRowErr;
+            }
             onUpdate(rem > 0);
           });
         })(i);
@@ -1469,8 +1499,11 @@ button, input {
     for (var i = 0; i < targets.length; i++) {
       var pk = provKey(targets[i]);
       var c = providerCache[pk];
-      if (force || !c || (Date.now() - c.time) >= CACHE_TTL_MS || c.catalog.length === 0) {
+      var staleOrPartial = !c || (Date.now() - c.time) >= CACHE_TTL_MS || c.catalog.length === 0 || (state.homeScope !== 'all' && !c.fullLoaded);
+      if (force || staleOrPartial) {
         needFetch.push(targets[i]);
+      } else if (state.homeScope === pk && c && c.error) {
+        homeData.error = c.error;
       }
     }
 
@@ -1485,27 +1518,43 @@ button, input {
     homeData.pending = needFetch.length;
     if (state.screen === 'home') renderHome();
 
+    var loadSession = (homeData._session || 0) + 1;
+    homeData._session = loadSession;
     var renderTimer = null;
     var scheduleRender = function () {
       if (renderTimer) return;
       renderTimer = setTimeout(function () {
         renderTimer = null;
+        if (homeData._session !== loadSession) return;
         rebuildHomeFromCache();
         if (state.screen === 'home') renderHome();
-      }, 80);
+      }, 150);
     };
 
-    needFetch.forEach(function (prov) {
-      var finished = false;
-      loadProviderIntoCache(prov, force, function (stillMore) {
-        if (!stillMore && !finished) {
-          finished = true;
-          homeData.pending--;
-          if (homeData.pending <= 0) homeData.loading = false;
-        }
-        scheduleRender();
-      });
-    });
+    // Low-RAM TV optimization: load at most 2 providers concurrently instead of slamming TV CPU/RAM/Wi-Fi!
+    var queueIdx = 0;
+    var activeWorkers = 0;
+    var MAX_CONC = 2;
+    function startNextWorker() {
+      while (activeWorkers < MAX_CONC && queueIdx < needFetch.length) {
+        (function (prov) {
+          activeWorkers++;
+          var finished = false;
+          loadProviderIntoCache(prov, force, function (stillMore) {
+            if (homeData._session !== loadSession) return;
+            if (!stillMore && !finished) {
+              finished = true;
+              activeWorkers--;
+              homeData.pending--;
+              if (homeData.pending <= 0) homeData.loading = false;
+              startNextWorker();
+            }
+            scheduleRender();
+          });
+        })(needFetch[queueIdx++]);
+      }
+    }
+    startNextWorker();
   }
 
   function renderHome() {
@@ -1612,7 +1661,8 @@ button, input {
           '</div>';
       } else {
         html += '<div class="empty-state">' +
-          '<div style="font-size:20px;color:#fff;margin-bottom:8px;">No titles loaded yet</div>' +
+          '<div style="font-size:20px;color:#fff;margin-bottom:8px;">No titles loaded for ' + escHtml(activeLabel) + '</div>' +
+          (homeData.error ? '<div style="font-size:13px;color:var(--warn);max-width:680px;margin:0 auto 18px auto;">' + escHtml(homeData.error) + '</div>' : '') +
           '<button class="btn btn-primary" data-focus="btn" id="btn-home-retry">Retry</button>' +
           '<button class="btn" data-focus="btn" id="btn-home-prov">Manage Providers</button>' +
           '</div>';
@@ -2178,7 +2228,7 @@ button, input {
       '  <div class="panel">' +
       '    <div class="panel-title">About & Credits</div>' +
       '    <div class="panel-desc" style="margin-bottom:0;">' +
-      '      <strong>Monu for TizenBrew</strong> v1.3.0<br/>' +
+      '      <strong>Monu for TizenBrew</strong> v1.4.0<br/>' +
       '      Unofficial modification of Vega.<br/>' +
       '      Based on Vega, developed by Vega Org and its contributors.<br/>' +
       '      Original project: https://github.com/vega-org/vega-app<br/>' +
