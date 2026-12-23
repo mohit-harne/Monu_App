@@ -887,6 +887,7 @@ button, input {
 (function () {
   'use strict';
 
+  var APP_VERSION = '1.3.0';
   var SERVICE_PORTS = [8787, 8788, 8789, 8790];
   var SERVICE_URL = 'http://127.0.0.1:8787';
   var SERVICE_INFO = null;
@@ -1083,10 +1084,10 @@ button, input {
     r.setProperty('--accent-soft', seed.soft);
   }
 
-  function xhrJson(method, url, body, cb) {
+  function xhrJson(method, url, body, cb, customTimeout) {
     var xhr = new XMLHttpRequest();
     xhr.open(method, url, true);
-    xhr.timeout = 22000;
+    xhr.timeout = customTimeout || (url.indexOf('/api/provider/install') !== -1 ? 55000 : (url.indexOf('/api/provider/call') !== -1 ? 40000 : 25000));
     if (body !== null && body !== undefined) {
       xhr.setRequestHeader('Content-Type', 'application/json');
     }
@@ -1157,8 +1158,9 @@ button, input {
             if (info && info.ok) {
               SERVICE_URL = candidate;
               SERVICE_INFO = info;
-              document.getElementById('svc-dot').className = 'dot ok';
-              document.getElementById('svc-text').textContent = 'Service :' + port;
+              var verMatch = info.version === APP_VERSION;
+              document.getElementById('svc-dot').className = verMatch ? 'dot ok' : 'dot';
+              document.getElementById('svc-text').textContent = 'v' + (info.version || '?') + ' :' + port;
               return cb();
             }
           } catch (e) {}
@@ -1195,10 +1197,8 @@ button, input {
   }
 
   function getAllProviders() {
-    // Show user-installed custom providers FIRST so latest Bollywood/Hollywood/Series appear on top!
-    var inst = (state.providers.installed || []).slice();
-    var built = (state.providers.builtin || []).slice();
-    return inst.concat(built);
+    // Only show installed custom providers (ignore any legacy built-ins if an older cached service is running)
+    return (state.providers.installed || []).slice();
   }
 
   // =========================================================================
@@ -1891,6 +1891,13 @@ button, input {
       '</div>' +
       '<div class="prov-wrap">';
 
+    if (SERVICE_INFO && SERVICE_INFO.version !== APP_VERSION) {
+      html += '<div class="panel" style="border-color:var(--warn);background:rgba(251,191,36,0.10);">' +
+        '  <div class="panel-title" style="color:var(--warn);">Old Background Service Detected (v' + escHtml(SERVICE_INFO.version) + ')</div>' +
+        '  <div class="panel-desc" style="margin-bottom:0;">Monu UI is v' + APP_VERSION + ', but TizenBrew kept the old service running in memory. <strong>Hold Back / Exit TizenBrew completely and reopen it</strong> so installs use fast jsDelivr CDN v' + APP_VERSION + '.</div>' +
+        '</div>';
+    }
+
     // Put Add Provider Repo panel FIRST so TV remote lands straight on it when nothing is installed!
     html += '' +
       '<div class="panel">' +
@@ -1911,18 +1918,23 @@ button, input {
 
     if (state.manifestPreview) {
       var mp = state.manifestPreview;
+      var installedMap = {};
+      for (var ix = 0; ix < all.length; ix++) {
+        installedMap[all[ix].author + '::' + all[ix].value] = 1;
+      }
       html += '<div class="panel">' +
         '  <div class="section-head" style="padding:0 0 8px 0;">' +
         '    <div class="panel-title" style="margin-bottom:0;">' + escHtml(mp.name || mp.source.author) + ' (' + mp.providers.length + ' providers)</div>' +
         '    <button class="btn btn-sm btn-primary" data-focus="btn" id="btn-install-all">Install All Enabled</button>' +
         '  </div>' +
-        '  <div class="panel-desc">' + escHtml(mp.source.url) + '</div>' +
+        '  <div id="inst-status" class="panel-desc">' + escHtml(mp.source.url) + '</div>' +
         '  <div class="prov-grid">';
       for (var m = 0; m < mp.providers.length; m++) {
         var entry = mp.providers[m];
+        var isAlready = Boolean(installedMap[(mp.source.author || 'custom') + '::' + entry.value]);
         html += '' +
-          '<div class="prov-card" data-focus="prov" data-inst-idx="' + m + '">' +
-          '  <div class="prov-top"><div class="prov-name">' + escHtml(entry.display_name) + '</div><span class="prov-badge ext">Install</span></div>' +
+          '<div class="prov-card ' + (isAlready ? 'active' : '') + '" data-focus="prov" data-inst-idx="' + m + '">' +
+          '  <div class="prov-top"><div class="prov-name">' + escHtml(entry.display_name) + '</div><span class="prov-badge ' + (isAlready ? '' : 'ext') + '">' + (isAlready ? 'Installed' : 'Install') + '</span></div>' +
           '  <div class="prov-ver">v' + escHtml(entry.version) + ' \u2022 ' + escHtml(entry.type) + (entry.disabled ? ' \u2022 flagged disabled' : '') + '</div>' +
           '</div>';
       }
@@ -2012,22 +2024,34 @@ button, input {
       instAllBtn.onclick = function () {
         var list = state.manifestPreview.providers.filter(function (e) { return !e.disabled; });
         if (list.length === 0) return showToast('No enabled providers to install');
-        var done = 0;
+        var srcObj = state.manifestPreview.source;
+        var stEl = document.getElementById('inst-status');
+        var idx = 0;
         var okCount = 0;
-        showToast('Installing ' + list.length + ' providers...');
-        list.forEach(function (entry) {
+        var failCount = 0;
+        var lastErr = '';
+        // Sequential install (1 provider at a time) so TV Wi-Fi & TLS never overload/timeout!
+        function nextProv() {
+          if (idx >= list.length) {
+            var summary = 'Done: ' + okCount + ' installed' + (failCount ? (', ' + failCount + ' failed (' + lastErr + ')') : '!');
+            showToast(summary, 5000);
+            refreshProviders(renderProviders);
+            return;
+          }
+          var entry = list[idx++];
+          var msg = 'Installing ' + idx + '/' + list.length + ': ' + entry.display_name + '...';
+          showToast(msg, 8000);
+          if (stEl) stEl.textContent = msg;
           xhrJson('POST', SERVICE_URL + '/api/provider/install', {
-            source: state.manifestPreview.source,
+            source: srcObj,
             provider: entry
           }, function (err) {
-            done++;
             if (!err) okCount++;
-            if (done === list.length) {
-              showToast('Installed ' + okCount + '/' + list.length + ' providers!', 3500);
-              refreshProviders(renderProviders);
-            }
-          });
-        });
+            else { failCount++; lastErr = err.message || 'error'; }
+            nextProv();
+          }, 55000);
+        }
+        nextProv();
       };
     }
 
@@ -2036,15 +2060,22 @@ button, input {
       insts[k].onclick = function () {
         var idx = parseInt(this.getAttribute('data-inst-idx'), 10);
         var entry = state.manifestPreview.providers[idx];
-        showToast('Installing ' + entry.display_name + '...');
+        var stEl = document.getElementById('inst-status');
+        showToast('Installing ' + entry.display_name + '...', 8000);
+        if (stEl) stEl.textContent = 'Installing ' + entry.display_name + '...';
         xhrJson('POST', SERVICE_URL + '/api/provider/install', {
           source: state.manifestPreview.source,
           provider: entry
         }, function (err) {
-          if (err) return showToast('Install failed: ' + err.message, 4000);
+          if (err) {
+            var em = 'Install failed (' + entry.display_name + '): ' + err.message;
+            showToast(em, 6000);
+            if (stEl) stEl.textContent = em;
+            return;
+          }
           showToast('Installed ' + entry.display_name + '!');
           refreshProviders(renderProviders);
-        });
+        }, 55000);
       };
     }
 
@@ -2147,7 +2178,7 @@ button, input {
       '  <div class="panel">' +
       '    <div class="panel-title">About & Credits</div>' +
       '    <div class="panel-desc" style="margin-bottom:0;">' +
-      '      <strong>Monu for TizenBrew</strong> v1.2.0<br/>' +
+      '      <strong>Monu for TizenBrew</strong> v1.3.0<br/>' +
       '      Unofficial modification of Vega.<br/>' +
       '      Based on Vega, developed by Vega Org and its contributors.<br/>' +
       '      Original project: https://github.com/vega-org/vega-app<br/>' +

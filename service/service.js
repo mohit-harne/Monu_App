@@ -33,7 +33,7 @@
     return;
   }
 
-  var SERVICE_VERSION = '1.2.0';
+  var SERVICE_VERSION = '1.3.0';
   var DEFAULT_PORTS = [8787, 8788, 8789, 8790];
   var activePort = 8787;
 
@@ -1492,6 +1492,74 @@
 
   var cheerioShim = { load: cheerioLoad };
 
+  function toJsDelivrBase(rawUrl) {
+    // Convert https://raw.githubusercontent.com/<user>/<repo>/refs/heads/<branch> -> https://cdn.jsdelivr.net/gh/<user>/<repo>@<branch>
+    var m = /^https?:\/\/raw\.githubusercontent\.com\/([^/]+)\/([^/]+)\/(?:refs\/heads\/)?([^/]+)\/?$/i.exec(String(rawUrl || ''));
+    if (m) return 'https://cdn.jsdelivr.net/gh/' + m[1] + '/' + m[2] + '@' + m[3];
+    return '';
+  }
+
+  function fetchTextWithFallback(urls, timeoutMs) {
+    var i = 0;
+    var lastErr = null;
+    function tryNext() {
+      if (i >= urls.length) {
+        return PromiseImpl.reject(lastErr || new Error('All download mirrors failed'));
+      }
+      var target = urls[i++];
+      return httpPromise({ url: target, headers: COMMON_HEADERS, timeout: timeoutMs || 12000 }).then(function (up) {
+        if (up.status >= 200 && up.status < 300 && up.text && up.text.trim()) {
+          return { text: up.text, url: target, status: up.status };
+        }
+        lastErr = new Error('HTTP ' + up.status + ' from ' + target);
+        if (up.status === 404 || up.status === 410) {
+          // Try next mirror if available, otherwise bubble 404 cleanly
+          return tryNext();
+        }
+        return tryNext();
+      }).catch(function (err) {
+        lastErr = err;
+        return tryNext();
+      });
+    }
+    return tryNext();
+  }
+
+  function installProviderModules(baseUrl, prov, folderPath) {
+    var cleanBase = String(baseUrl || '').replace(/\/+$/, '');
+    var relPath = folderPath
+      ? String(folderPath).split('/').filter(Boolean).join('/')
+      : ('dist/' + prov.value);
+    var cdnBase = toJsDelivrBase(cleanBase);
+    var coreFiles = ['catalog', 'posts', 'meta', 'stream'];
+    var optFiles = ['episodes', 'settings'];
+    var allFiles = coreFiles.concat(optFiles);
+    var modules = {};
+    var errors = [];
+
+    // Download sequentially (1-2 at a time) so low-power Samsung TV Wi-Fi/TLS never times out!
+    var idx = 0;
+    function nextFile() {
+      if (idx >= allFiles.length) return PromiseImpl.resolve(modules);
+      var name = allFiles[idx++];
+      var isOpt = optFiles.indexOf(name) !== -1;
+      var urls = [];
+      if (cdnBase) urls.push(cdnBase + '/' + relPath + '/' + name + '.js');
+      urls.push(cleanBase + '/' + relPath + '/' + name + '.js');
+      return fetchTextWithFallback(urls, isOpt ? 7000 : 12000).then(function (res) {
+        modules[name] = res.text;
+        return nextFile();
+      }).catch(function (err) {
+        if (!isOpt) errors.push(name + '.js: ' + (err && err.message ? err.message : String(err)));
+        return nextFile();
+      });
+    }
+
+    return nextFile().then(function () {
+      return { modules: modules, errors: errors, folderUrl: (cdnBase || cleanBase) + '/' + relPath };
+    });
+  }
+
   // =========================================================================
   // Vega Provider Source Parser (mirrors vega-org/vega-app helpers.ts)
   // =========================================================================
@@ -2239,11 +2307,15 @@
         } catch (e) {
           return sendJson(res, 400, { error: e.message });
         }
-        var manifestUrl = src.manifestUrl || (src.url.replace(/\/+$/, '') + '/manifest.json');
-        httpPromise({ url: manifestUrl, headers: COMMON_HEADERS, timeout: 15000 }).then(function (up) {
-          if (up.status < 200 || up.status >= 300) {
-            throw new Error('Failed to fetch manifest (HTTP ' + up.status + ') from ' + manifestUrl);
-          }
+        var manifestUrls = [];
+        if (src.manifestUrl) {
+          manifestUrls.push(src.manifestUrl);
+        } else {
+          var cdnMfBase = toJsDelivrBase(src.url);
+          if (cdnMfBase) manifestUrls.push(cdnMfBase + '/manifest.json');
+          manifestUrls.push(src.url.replace(/\/+$/, '') + '/manifest.json');
+        }
+        fetchTextWithFallback(manifestUrls, 14000).then(function (up) {
           var json = JSON.parse(up.text);
           var parsedManifest = parseManifestPayload(json);
           var providers = [];
@@ -2279,23 +2351,10 @@
         if (!src || !src.url || !prov || !prov.value) {
           return sendJson(res, 400, { error: 'Missing source or provider' });
         }
-        var baseUrl = src.url.replace(/\/+$/, '');
-        var folderUrl = prov.path
-          ? (baseUrl + '/' + String(prov.path).split('/').filter(Boolean).join('/'))
-          : (baseUrl + '/dist/' + prov.value);
-        var files = ['catalog', 'posts', 'meta', 'stream', 'episodes', 'settings'];
-        var modules = {};
-        var jobs = files.map(function (name) {
-          var fUrl = folderUrl + '/' + name + '.js?t=' + Date.now();
-          return httpPromise({ url: fUrl, headers: COMMON_HEADERS, timeout: 15000 }).then(function (up) {
-            if (up.status >= 200 && up.status < 300 && up.text && up.text.trim()) {
-              modules[name] = up.text;
-            }
-          }).catch(function () {});
-        });
-        PromiseImpl.all(jobs).then(function () {
+        installProviderModules(src.url, prov, prov.path).then(function (resObj) {
+          var modules = resObj.modules;
           if (!modules.catalog && !modules.posts) {
-            return sendJson(res, 502, { error: 'No valid JS modules found at ' + folderUrl });
+            return sendJson(res, 502, { error: 'No valid JS modules found at ' + resObj.folderUrl + (resObj.errors.length ? (' (' + resObj.errors.join('; ') + ')') : '') });
           }
           var key = (src.author || 'custom') + '::' + prov.value;
           storeData.providers[key] = {
