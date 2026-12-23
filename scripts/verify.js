@@ -136,39 +136,10 @@ function checkNoModernSyntax(filePath, label) {
 
   var list = await getJson(BASE + '/api/provider/list');
   assert.strictEqual(list.status, 200);
-  assert.strictEqual(list.data.builtin.length, 4);
-  console.log('PASS /api/provider/list:', list.data.builtin.map(function (p) { return p.value; }).join(', '));
+  assert.strictEqual(list.data.builtin.length, 0, 'Expected 0 built-in providers after removal');
+  console.log('PASS /api/provider/list: 0 built-in providers, ' + list.data.installed.length + ' custom installed');
 
-  console.log('\n=== 5. Testing ALL 4 built-in providers live ===');
-  // 5a. Open Cinema
-  var ocCat = await postJson(BASE + '/api/provider/call', { author: 'vega-builtin', value: 'open-cinema', module: 'catalog' });
-  assert.ok(ocCat.data.ok && ocCat.data.result.catalog.length > 0, 'open-cinema catalog failed');
-  var ocPosts = await postJson(BASE + '/api/provider/call', { author: 'vega-builtin', value: 'open-cinema', module: 'posts', fn: 'getPosts', args: { filter: 'all', page: 1 } });
-  assert.ok(ocPosts.data.ok && ocPosts.data.result.length >= 10, 'open-cinema posts failed');
-  var ocMeta = await postJson(BASE + '/api/provider/call', { author: 'vega-builtin', value: 'open-cinema', module: 'meta', fn: 'getMeta', args: { link: ocPosts.data.result[0].link } });
-  assert.ok(ocMeta.data.ok && ocMeta.data.result.linkList.length > 0, 'open-cinema meta failed');
-  var ocStream = await postJson(BASE + '/api/provider/call', { author: 'vega-builtin', value: 'open-cinema', module: 'stream', fn: 'getStream', args: { link: ocMeta.data.result.linkList[0].directLinks[0].link, type: 'movie' } });
-  assert.ok(ocStream.data.ok && ocStream.data.result.length > 0, 'open-cinema stream failed');
-  console.log('PASS open-cinema:', ocPosts.data.result.length, 'movies | first stream:', ocStream.data.result[0].link);
-
-  // 5b. Internet Archive
-  var iaPosts = await postJson(BASE + '/api/provider/call', { author: 'vega-builtin', value: 'archive-org', module: 'posts', fn: 'getPosts', args: { filter: 'mediatype:movies AND collection:feature_films', page: 1 } });
-  assert.ok(iaPosts.data.ok && iaPosts.data.result.length > 0, 'archive-org posts failed: ' + JSON.stringify(iaPosts.data));
-  console.log('PASS archive-org:', iaPosts.data.result.length, 'live movies | sample:', iaPosts.data.result[0].title);
-
-  // 5c. NASA Media
-  var nasaPosts = await postJson(BASE + '/api/provider/call', { author: 'vega-builtin', value: 'nasa-media', module: 'posts', fn: 'getPosts', args: { filter: 'apollo 11', page: 1 } });
-  assert.ok(nasaPosts.data.ok && nasaPosts.data.result.length > 0, 'nasa-media posts failed');
-  var nasaMeta = await postJson(BASE + '/api/provider/call', { author: 'vega-builtin', value: 'nasa-media', module: 'meta', fn: 'getMeta', args: { link: nasaPosts.data.result[0].link } });
-  assert.ok(nasaMeta.data.ok && nasaMeta.data.result.linkList.length > 0, 'nasa-media meta failed');
-  console.log('PASS nasa-media:', nasaPosts.data.result.length, 'videos | sample:', nasaMeta.data.result.title);
-
-  // 5d. Free Live TV (iptv-org)
-  var tvPosts = await postJson(BASE + '/api/provider/call', { author: 'vega-builtin', value: 'iptv-free', module: 'posts', fn: 'getPosts', args: { filter: 'news', page: 1 } });
-  assert.ok(tvPosts.data.ok && tvPosts.data.result.length > 0, 'iptv-free posts failed');
-  console.log('PASS iptv-free:', tvPosts.data.result.length, 'live news channels | sample:', tvPosts.data.result[0].title);
-
-  console.log('\n=== 6. Testing HLS Proxy & Rewriter ===');
+  console.log('\n=== 5. Testing HLS Proxy & Rewriter ===');
   var hls = await getJson(BASE + '/hls?url=' + encodeURIComponent('https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'));
   assert.strictEqual(hls.status, 200);
   assert.ok(hls.raw.indexOf('#EXTM3U') !== -1, 'HLS playlist missing #EXTM3U');
@@ -226,7 +197,8 @@ function checkNoModernSyntax(filePath, label) {
         ' var appended = $(".item em.added").text() === "!";' +
         ' $(".item em.added").replaceWith("<i>?</i>");' +
         ' var replaced = $(".item i").text() === "?";' +
-        ' var okAll = clean === "Demo Movie" && hrefOk && tagProp && hasPseudo && contentsCount && classOk && appended && replaced;' +
+        ' var iterCount = 0; for (var el of $(".item a, .item i")) { iterCount++; }' +
+        ' var okAll = clean === "Demo Movie" && hrefOk && tagProp && hasPseudo && contentsCount && classOk && appended && replaced && iterCount === 2;' +
         ' if (!okAll) throw new Error("Cheerio regression failed: " + JSON.stringify({clean:clean,hrefOk:hrefOk,tagProp:tagProp,hasPseudo:hasPseudo,contentsCount:contentsCount,classOk:classOk,appended:appended,replaced:replaced}));' +
         ' return args.providerContext.Crypto.digestStringAsync("SHA-256", clean).then(function(h) {' +
         '  return args.providerContext.kvStore.set("last", clean).then(function() {' +

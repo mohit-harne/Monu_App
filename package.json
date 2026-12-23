@@ -1,7 +1,7 @@
 {
   "name": "tizenbrew-monu-tv",
-  "version": "1.1.0",
-  "description": "Monu - Unofficial Vega-based media player & provider runtime for Samsung Tizen TV via TizenBrew. Includes built-in open media providers + full Vega provider repo support + multi-format player + CORS/HLS/subtitle proxy.",
+  "version": "1.2.0",
+  "description": "Monu - Unofficial Vega-based media player & provider runtime for Samsung Tizen TV via TizenBrew. Full Vega provider repo support + multi-format player + CORS/HLS/subtitle proxy.",
   "packageType": "app",
   "appName": "Monu",
   "appPath": "app/index.html",
