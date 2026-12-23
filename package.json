@@ -21,7 +21,8 @@
   ],
   "scripts": {
     "dev": "node scripts/dev-server.js",
-    "test": "node scripts/verify.js"
+    "test": "node scripts/verify.js",
+    "build:wgt": "node scripts/build-wgt.js"
   },
   "license": "SEE LICENSE IN LICENSE",
   "repository": {

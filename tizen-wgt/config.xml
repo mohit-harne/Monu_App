@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<widget xmlns="http://www.w3.org/ns/widgets"
+        xmlns:tizen="http://tizen.org/ns/widgets"
+        id="http://github.com/mohit-harne/Monu_App"
+        version="1.6.0"
+        viewmodes="maximized">
+
+  <tizen:application id="MonuTvApp0.Monu"
+                     package="MonuTvApp0"
+                     required_version="3.0"/>
+
+  <name>Monu</name>
+  <description>Monu - Unofficial Vega-based media player and provider runtime for Samsung Tizen TV.</description>
+  <author href="https://github.com/mohit-harne/Monu_App">mohit-harne</author>
+  <icon src="icon.png"/>
+  <content src="index.html"/>
+
+  <feature name="http://tizen.org/feature/screen.size.normal.1080.1920"/>
+  <access origin="*" subdomains="true"/>
+
+  <!-- Background Node.js Service (runs Monu proxy, HLS rewriter, provider sandbox & OTA updater) -->
+  <tizen:service id="MonuTvApp0.MonuService" auto-restart="true" on-boot="false">
+    <tizen:content src="service/index.js"/>
+    <tizen:name>MonuService</tizen:name>
+    <tizen:description>Monu Local Proxy and Provider Runtime Service</tizen:description>
+    <tizen:category name="http://tizen.org/category/service"/>
+  </tizen:service>
+
+  <!-- Public-level privileges (compatible with standard free Samsung Author/Distributor certs) -->
+  <tizen:privilege name="http://tizen.org/privilege/internet"/>
+  <tizen:privilege name="http://tizen.org/privilege/tv.inputdevice"/>
+  <tizen:privilege name="http://tizen.org/privilege/application.launch"/>
+  <tizen:privilege name="http://tizen.org/privilege/filesystem.read"/>
+  <tizen:privilege name="http://tizen.org/privilege/filesystem.write"/>
+  <tizen:privilege name="http://developer.samsung.com/privilege/network.public"/>
+  <tizen:privilege name="http://developer.samsung.com/privilege/productinfo"/>
+
+  <tizen:profile name="tv-samsung"/>
+  <tizen:setting screen-orientation="landscape"
+                 context-menu="disable"
+                 background-support="enable"
+                 encryption="disable"
+                 install-location="auto"
+                 hwkey-event="enable"/>
+  <tizen:allow-mixed-content>true</tizen:allow-mixed-content>
+</widget>
