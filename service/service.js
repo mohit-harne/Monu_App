@@ -33,7 +33,7 @@
     return;
   }
 
-  var SERVICE_VERSION = '1.4.0';
+  var SERVICE_VERSION = '1.5.0';
   var DEFAULT_PORTS = [8787, 8788, 8789, 8790];
   var activePort = 8787;
 
@@ -2216,11 +2216,41 @@
         timeout: 30000
       }, function (err, up) {
         if (err) return sendJson(res, 502, { error: err.message });
+        // Retry once without Referer/Origin if upstream rejects with 403/401
+        if ((up.status === 403 || up.status === 401) && (hasHeader(reqHeaders, 'referer') || hasHeader(reqHeaders, 'origin'))) {
+          try { up.stream.destroy(); } catch (e) {}
+          var cleanHdr = cloneHeaders(reqHeaders);
+          for (var ck in cleanHdr) {
+            if (ck.toLowerCase() === 'referer' || ck.toLowerCase() === 'origin') delete cleanHdr[ck];
+          }
+          return httpRequest({
+            url: targetUrl,
+            method: req.method === 'HEAD' ? 'HEAD' : 'GET',
+            headers: cleanHdr,
+            rawStream: true,
+            timeout: 30000
+          }, function (err2, up2) {
+            if (err2) return sendJson(res, 502, { error: err2.message });
+            res.statusCode = up2.status || 200;
+            var ph2 = ['content-type', 'content-length', 'content-range', 'accept-ranges', 'cache-control', 'content-encoding'];
+            for (var j = 0; j < ph2.length; j++) {
+              if (up2.headers[ph2[j]]) res.setHeader(ph2[j], up2.headers[ph2[j]]);
+            }
+            if (!res.getHeader('accept-ranges') && (up2.status === 200 || up2.status === 206)) res.setHeader('accept-ranges', 'bytes');
+            up2.stream.pipe(res);
+          });
+        }
         res.statusCode = up.status || 200;
         var passHeaders = ['content-type', 'content-length', 'content-range', 'accept-ranges', 'cache-control', 'content-encoding'];
         for (var i = 0; i < passHeaders.length; i++) {
           var hk = passHeaders[i];
           if (up.headers[hk]) res.setHeader(hk, up.headers[hk]);
+        }
+        if (!res.getHeader('content-type')) {
+          if (/\.ts(\?|$)/i.test(targetUrl)) res.setHeader('content-type', 'video/mp2t');
+          else if (/\.m3u8(\?|$)/i.test(targetUrl)) res.setHeader('content-type', 'application/vnd.apple.mpegurl; charset=utf-8');
+          else if (/\.mp4(\?|$)/i.test(targetUrl)) res.setHeader('content-type', 'video/mp4');
+          else if (/\.mkv(\?|$)/i.test(targetUrl)) res.setHeader('content-type', 'video/x-matroska');
         }
         if (!res.getHeader('accept-ranges') && (up.status === 200 || up.status === 206)) {
           res.setHeader('accept-ranges', 'bytes');
@@ -2235,12 +2265,7 @@
       var hlsUrl = query.url;
       if (!hlsUrl) return sendJson(res, 400, { error: 'Missing url parameter' });
       var hlsHeaders = query.headers ? safeJsonParse(query.headers, {}) : {};
-      httpRequest({
-        url: hlsUrl,
-        headers: hlsHeaders,
-        timeout: 15000
-      }, function (err, up) {
-        if (err) return sendJson(res, 502, { error: err.message });
+      function respondHls(up) {
         var body = up.text || '';
         if (strContains(body, '#EXTM3U')) {
           var rewritten = rewriteHlsPlaylist(body, up.url || hlsUrl, hlsHeaders, hostHeader);
@@ -2252,6 +2277,24 @@
           res.setHeader('Content-Type', up.headers['content-type'] || 'application/octet-stream');
           res.end(up.buffer);
         }
+      }
+      httpRequest({
+        url: hlsUrl,
+        headers: hlsHeaders,
+        timeout: 15000
+      }, function (err, up) {
+        if (err) return sendJson(res, 502, { error: err.message });
+        if ((up.status === 403 || up.status === 401) && (hasHeader(hlsHeaders, 'referer') || hasHeader(hlsHeaders, 'origin'))) {
+          var hClean = cloneHeaders(hlsHeaders);
+          for (var hk2 in hClean) {
+            if (hk2.toLowerCase() === 'referer' || hk2.toLowerCase() === 'origin') delete hClean[hk2];
+          }
+          return httpRequest({ url: hlsUrl, headers: hClean, timeout: 15000 }, function (err2, up2) {
+            if (err2) return sendJson(res, 502, { error: err2.message });
+            respondHls(up2);
+          });
+        }
+        respondHls(up);
       });
       return;
     }
