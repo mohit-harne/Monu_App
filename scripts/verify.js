@@ -233,6 +233,15 @@ function checkNoModernSyntax(filePath, label) {
   mockSrv.close();
   console.log('PASS external Vega provider lifecycle + cheerio DOM + auto self-heal meta:', JSON.stringify(callRes.data.result));
 
+  console.log('\n=== 8. Testing OTA Update API ===');
+  var upd = await getJson(BASE + '/api/check-update?current=1.0.0');
+  assert.strictEqual(upd.status, 200);
+  assert.ok(upd.data && upd.data.ok && upd.data.hasUpdate === true, 'Expected update available vs 1.0.0: ' + JSON.stringify(upd.data));
+  var otaUi = await getJson(BASE + '/api/ota/ui');
+  assert.strictEqual(otaUi.status, 200);
+  assert.strictEqual(otaUi.data.ok, true);
+  console.log('PASS /api/check-update (detected ' + upd.data.tag + ' > 1.0.0) & /api/ota/ui');
+
   console.log('\n=== ALL VERIFICATION CHECKS PASSED! ===');
   process.exit(0);
 })().catch(function (err) {

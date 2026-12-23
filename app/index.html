@@ -1064,7 +1064,7 @@ button, input {
 (function () {
   'use strict';
 
-  var APP_VERSION = '1.5.0';
+  var APP_VERSION = '1.5.1';
   var SERVICE_PORTS = [8787, 8788, 8789, 8790];
   var SERVICE_URL = 'http://127.0.0.1:8787';
   var SERVICE_INFO = null;
@@ -2401,6 +2401,16 @@ button, input {
       '    <div><div class="set-label">Clear Continue Watching History</div><div class="set-hint">Currently tracking ' + state.history.length + ' items.</div></div>' +
       '    <div class="set-val" style="color:var(--danger);">Clear</div>' +
       '  </div>' +
+      '  <div class="set-row" data-focus="set" id="set-check-update">' +
+      '    <div><div class="set-label">Check for App Updates</div><div class="set-hint">Current version: v' + APP_VERSION + (SERVICE_INFO && SERVICE_INFO.otaVersion ? (' (OTA installed: v' + escHtml(SERVICE_INFO.otaVersion) + ')') : '') + ' \u2022 Updates right inside Monu!</div></div>' +
+      '    <div class="set-val">Check</div>' +
+      '  </div>' +
+      (SERVICE_INFO && SERVICE_INFO.otaVersion ? (
+        '  <div class="set-row" data-focus="set" id="set-reset-ota">' +
+        '    <div><div class="set-label">Reset OTA Update</div><div class="set-hint">Revert to the base TizenBrew build if an update causes issues.</div></div>' +
+        '    <div class="set-val" style="color:var(--danger);">Reset</div>' +
+        '  </div>'
+      ) : '') +
       '  <div class="panel" style="margin-top:20px;">' +
       '    <div class="panel-title">Diagnostics</div>' +
       '    <div class="panel-desc">' + escHtml(infoStr) + '<br/>Built-in providers: ' + state.providers.builtin.length + ' \u2022 Custom installed: ' + state.providers.installed.length + '</div>' +
@@ -2409,7 +2419,7 @@ button, input {
       '  <div class="panel">' +
       '    <div class="panel-title">About & Credits</div>' +
       '    <div class="panel-desc" style="margin-bottom:0;">' +
-      '      <strong>Monu for TizenBrew</strong> v1.5.0<br/>' +
+      '      <strong>Monu for TizenBrew</strong> v1.5.1<br/>' +
       '      Unofficial modification of Vega.<br/>' +
       '      Based on Vega, developed by Vega Org and its contributors.<br/>' +
       '      Original project: https://github.com/vega-org/vega-app<br/>' +
@@ -2444,6 +2454,20 @@ button, input {
       showToast('Watch history cleared');
       renderSettings();
     };
+    document.getElementById('set-check-update').onclick = function () {
+      checkForAppUpdate(false);
+    };
+    var resetOtaBtn = document.getElementById('set-reset-ota');
+    if (resetOtaBtn) {
+      resetOtaBtn.onclick = function () {
+        xhrJson('POST', SERVICE_URL + '/api/ota/reset', {}, function () {
+          try { window.localStorage.removeItem('monu_ota_html'); window.localStorage.removeItem('monu_ota_ver'); } catch (e) {}
+          showToast('OTA cleared! Reopen Monu to load base build.', 4000);
+          if (SERVICE_INFO) SERVICE_INFO.otaVersion = null;
+          renderSettings();
+        });
+      };
+    }
     document.getElementById('set-ping').onclick = function () {
       xhrJson('GET', SERVICE_URL + '/health', null, function (err, res) {
         if (err) return showToast('Ping failed: ' + err.message);
@@ -3673,6 +3697,87 @@ button, input {
   }
 
   // =========================================================================
+  // In-App OTA Auto-Updater (Zero TizenBrew uninstall/reinstall ever again!)
+  // =========================================================================
+  function compareVer(a, b) {
+    var pa = String(a || '0').replace(/^v/i, '').split('.');
+    var pb = String(b || '0').replace(/^v/i, '').split('.');
+    for (var i = 0; i < 3; i++) {
+      var na = parseInt(pa[i], 10) || 0;
+      var nb = parseInt(pb[i], 10) || 0;
+      if (na > nb) return 1;
+      if (na < nb) return -1;
+    }
+    return 0;
+  }
+
+  function swapToOtaHtml(html, version) {
+    if (!html || html.indexOf('</html>') === -1 || window.__MONU_OTA_BOOTED__) return false;
+    window.__MONU_OTA_BOOTED__ = true;
+    try {
+      window.localStorage.setItem('monu_ota_html', html);
+      window.localStorage.setItem('monu_ota_ver', String(version || ''));
+    } catch (e) {}
+    document.open();
+    document.write(html);
+    document.close();
+    return true;
+  }
+
+  function showUpdatePopup(info) {
+    var opts = [
+      { label: 'Update Now to v' + info.latestVersion, sub: 'Installs inside Monu \u2014 no TizenBrew reinstall needed!', active: true },
+      { label: 'Later', sub: 'Keep using v' + APP_VERSION + ' for now' }
+    ];
+    openModal('Update Available (v' + info.latestVersion + ')', opts, function (choice) {
+      if (choice !== 0) return;
+      activeLayer = 'modal';
+      var box = document.getElementById('modal-box');
+      box.innerHTML = '<div style="text-align:center;padding:24px 12px;">' +
+        '<div class="spinner" style="margin:0 auto 18px auto;"></div>' +
+        '<div class="modal-title" style="margin-bottom:8px;">Updating to v' + escHtml(info.latestVersion) + '...</div>' +
+        '<div style="font-size:14px;color:var(--muted);">Downloading &amp; verifying from GitHub. Do not close the app.</div>' +
+        '</div>';
+      document.getElementById('modal-overlay').classList.remove('hidden');
+
+      xhrJson('POST', SERVICE_URL + '/api/apply-update', {
+        tag: info.tag,
+        version: info.latestVersion
+      }, function (err, res) {
+        if (err || !res || !res.ok || !res.html) {
+          box.innerHTML = '<div class="modal-title">Update Failed</div>' +
+            '<div style="font-size:14px;color:var(--muted);margin-bottom:18px;">' + escHtml(err ? err.message : 'Download error') + '</div>' +
+            '<button class="btn btn-primary" data-focus="modal" id="modal-close">Close</button>';
+          document.getElementById('modal-close').onclick = closeModal;
+          ensureFocus();
+          return;
+        }
+        showToast('Updated to v' + res.version + '! Reloading...', 3000);
+        setTimeout(function () {
+          window.__MONU_OTA_BOOTED__ = false;
+          swapToOtaHtml(res.html, res.version);
+        }, 450);
+      }, 60000);
+    });
+  }
+
+  function checkForAppUpdate(silent) {
+    if (!SERVICE_INFO) return;
+    if (!silent) showToast('Checking GitHub for updates...');
+    xhrJson('GET', SERVICE_URL + '/api/check-update?current=' + encodeURIComponent(APP_VERSION), null, function (err, info) {
+      if (err || !info || !info.ok) {
+        if (!silent) showToast('Update check failed: ' + (err ? err.message : 'network error'), 4000);
+        return;
+      }
+      if (info.hasUpdate) {
+        showUpdatePopup(info);
+      } else if (!silent) {
+        showToast('You are on the latest version (v' + APP_VERSION + ')');
+      }
+    }, 15000);
+  }
+
+  // =========================================================================
   // Boot
   // =========================================================================
   function init() {
@@ -3702,20 +3807,39 @@ button, input {
     }, true);
 
     discoverService(function () {
-      // Sync saved history, watchlist & saved sources from backend store if localStorage is empty
-      xhrJson('GET', SERVICE_URL + '/api/storage', null, function (err, res) {
-        if (!err && res && res.kv) {
-          if (state.history.length === 0 && Array.isArray(res.kv.history)) state.history = res.kv.history;
-          if (state.watchlist.length === 0 && Array.isArray(res.kv.watchlist)) state.watchlist = res.kv.watchlist;
-          if (state.savedSources.length === 0 && Array.isArray(res.kv.savedSources)) state.savedSources = res.kv.savedSources;
+      // 1) Instant OTA boot check: if a newer version was already installed in-app, swap immediately!
+      xhrJson('GET', SERVICE_URL + '/api/ota/ui', null, function (otaErr, otaRes) {
+        if (!otaErr && otaRes && otaRes.ota && otaRes.ota.html && otaRes.ota.version &&
+            compareVer(otaRes.ota.version, APP_VERSION) > 0 && !window.__MONU_OTA_BOOTED__) {
+          swapToOtaHtml(otaRes.ota.html, otaRes.ota.version);
+          return;
         }
-        refreshProviders(function () {
-          document.getElementById('splash').classList.add('hidden');
-          document.getElementById('app').classList.remove('hidden');
-          navigate('home');
-          loadHomeData(true);
+        try {
+          var lsVer = window.localStorage.getItem('monu_ota_ver') || '';
+          var lsHtml = window.localStorage.getItem('monu_ota_html') || '';
+          if (lsHtml && lsVer && compareVer(lsVer, APP_VERSION) > 0 && !window.__MONU_OTA_BOOTED__) {
+            swapToOtaHtml(lsHtml, lsVer);
+            return;
+          }
+        } catch (e) {}
+
+        // 2) Sync saved history, watchlist & saved sources from backend store if localStorage is empty
+        xhrJson('GET', SERVICE_URL + '/api/storage', null, function (err, res) {
+          if (!err && res && res.kv) {
+            if (state.history.length === 0 && Array.isArray(res.kv.history)) state.history = res.kv.history;
+            if (state.watchlist.length === 0 && Array.isArray(res.kv.watchlist)) state.watchlist = res.kv.watchlist;
+            if (state.savedSources.length === 0 && Array.isArray(res.kv.savedSources)) state.savedSources = res.kv.savedSources;
+          }
+          refreshProviders(function () {
+            document.getElementById('splash').classList.add('hidden');
+            document.getElementById('app').classList.remove('hidden');
+            navigate('home');
+            loadHomeData(true);
+            // 3) Quietly check GitHub for newer releases 2s after Home appears
+            setTimeout(function () { checkForAppUpdate(true); }, 2000);
+          });
         });
-      });
+      }, 6000);
     });
   }
 

@@ -33,7 +33,8 @@
     return;
   }
 
-  var SERVICE_VERSION = '1.5.0';
+  var SERVICE_VERSION = '1.5.1';
+  var MONU_REPO = 'mohit-harne/Monu_App';
   var DEFAULT_PORTS = [8787, 8788, 8789, 8790];
   var activePort = 8787;
 
@@ -182,7 +183,8 @@
     kv: {},
     providers: {}, // key: author + '::' + value -> providerRecord
     providerKv: {}, // key: author + '/' + value -> { k: v }
-    baseUrlCache: {} // key: providerValue -> { url, time }
+    baseUrlCache: {}, // key: providerValue -> { url, time }
+    ota: null // { version, tag, html, serviceCode, updatedAt }
   };
 
   var storeFilePath = null;
@@ -221,6 +223,7 @@
           if (parsed.providers) storeData.providers = parsed.providers;
           if (parsed.providerKv) storeData.providerKv = parsed.providerKv;
           if (parsed.baseUrlCache) storeData.baseUrlCache = parsed.baseUrlCache;
+          if (parsed.ota && typeof parsed.ota === 'object') storeData.ota = parsed.ota;
         }
       }
     } catch (e) {}
@@ -2127,6 +2130,124 @@
     req.on('error', cb);
   }
 
+  function saveStoreNow() {
+    if (!storeFilePath) return false;
+    try {
+      fs.writeFileSync(storeFilePath, JSON.stringify(storeData), 'utf8');
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function compareSemver(a, b) {
+    var pa = String(a || '0').replace(/^v/i, '').split('.');
+    var pb = String(b || '0').replace(/^v/i, '').split('.');
+    for (var i = 0; i < 3; i++) {
+      var na = parseInt(pa[i], 10) || 0;
+      var nb = parseInt(pb[i], 10) || 0;
+      if (na > nb) return 1;
+      if (na < nb) return -1;
+    }
+    return 0;
+  }
+
+  function checkGithubUpdate(currentVer) {
+    var ghHeaders = assignObj({}, COMMON_HEADERS, { 'Accept': 'application/vnd.github+json' });
+    return fetchJson('https://api.github.com/repos/' + MONU_REPO + '/tags?per_page=10', ghHeaders, 10000).then(function (tags) {
+      if (Array.isArray(tags) && tags.length > 0) {
+        var bestTag = null;
+        var bestVer = '0.0.0';
+        for (var i = 0; i < tags.length; i++) {
+          var tn = String((tags[i] && tags[i].name) || '');
+          var tv = tn.replace(/^v/i, '');
+          if (!/^\d+\.\d+/.test(tv)) continue;
+          if (compareSemver(tv, bestVer) > 0) {
+            bestVer = tv;
+            bestTag = tn;
+          }
+        }
+        if (bestTag) {
+          return {
+            ok: true,
+            repo: MONU_REPO,
+            currentVersion: currentVer,
+            latestVersion: bestVer,
+            tag: bestTag,
+            notes: 'New release ' + bestTag + ' is available on GitHub.',
+            hasUpdate: compareSemver(bestVer, currentVer) > 0
+          };
+        }
+      }
+      throw new Error('No semver tags found');
+    }).catch(function () {
+      return fetchJson('https://raw.githubusercontent.com/' + MONU_REPO + '/refs/heads/main/package.json?t=' + Date.now(), COMMON_HEADERS, 10000).then(function (pkg) {
+        var ver = String((pkg && pkg.version) || currentVer).replace(/^v/i, '');
+        return {
+          ok: true,
+          repo: MONU_REPO,
+          currentVersion: currentVer,
+          latestVersion: ver,
+          tag: 'main',
+          notes: 'New version v' + ver + ' is available on main.',
+          hasUpdate: compareSemver(ver, currentVer) > 0
+        };
+      });
+    });
+  }
+
+  function applyGithubUpdate(tag, expectedVersion) {
+    var ref = tag || 'main';
+    var refEnc = encodeURIComponent(ref);
+    var htmlUrls = [
+      'https://cdn.jsdelivr.net/gh/' + MONU_REPO + '@' + refEnc + '/app/index.html',
+      'https://raw.githubusercontent.com/' + MONU_REPO + '/refs/' + (ref === 'main' ? 'heads/main' : 'tags/' + refEnc) + '/app/index.html?t=' + Date.now()
+    ];
+    var svcUrls = [
+      'https://cdn.jsdelivr.net/gh/' + MONU_REPO + '@' + refEnc + '/service/service.js',
+      'https://raw.githubusercontent.com/' + MONU_REPO + '/refs/' + (ref === 'main' ? 'heads/main' : 'tags/' + refEnc) + '/service/service.js?t=' + Date.now()
+    ];
+    var pkgUrls = [
+      'https://cdn.jsdelivr.net/gh/' + MONU_REPO + '@' + refEnc + '/package.json',
+      'https://raw.githubusercontent.com/' + MONU_REPO + '/refs/' + (ref === 'main' ? 'heads/main' : 'tags/' + refEnc) + '/package.json?t=' + Date.now()
+    ];
+
+    var fetchedHtml = '';
+    var fetchedSvc = '';
+    var finalVersion = String(expectedVersion || ref).replace(/^v/i, '');
+
+    return fetchTextWithFallback(pkgUrls, 10000).then(function (pkgRes) {
+      var pj = safeJsonParse(pkgRes.text, null);
+      if (pj && pj.version) finalVersion = String(pj.version).replace(/^v/i, '');
+      return fetchTextWithFallback(htmlUrls, 20000);
+    }).then(function (htmlRes) {
+      fetchedHtml = htmlRes.text || '';
+      if (fetchedHtml.length < 5000 || fetchedHtml.indexOf('</html>') === -1) {
+        throw new Error('Downloaded app/index.html looks incomplete.');
+      }
+      return fetchTextWithFallback(svcUrls, 20000);
+    }).then(function (svcRes) {
+      fetchedSvc = svcRes.text || '';
+      new vm.Script(fetchedSvc, { filename: 'ota-service.js' });
+      storeData.ota = {
+        version: finalVersion,
+        tag: ref,
+        html: fetchedHtml,
+        serviceCode: fetchedSvc,
+        updatedAt: Date.now()
+      };
+      saveStoreNow();
+      return {
+        ok: true,
+        version: finalVersion,
+        tag: ref,
+        html: fetchedHtml,
+        savedToDisk: Boolean(storeFilePath)
+      };
+    });
+  }
+
+
   function handleRequest(req, res) {
     setCors(res);
     if (req.method === 'OPTIONS') {
@@ -2146,12 +2267,62 @@
         ok: true,
         service: 'vega-tv-service',
         version: SERVICE_VERSION,
+        otaVersion: (storeData.ota && storeData.ota.version) || null,
         nodeVersion: process.version,
         port: activePort,
         persistentStorage: Boolean(storeFilePath),
         builtinProviders: BUILTIN_PROVIDERS.length,
         customProviders: customCount
       });
+    }
+
+    // OTA Update Check (GitHub Tags API -> raw main fallback)
+    if (pathname === '/api/check-update') {
+      var curVer = String(query.current || SERVICE_VERSION);
+      checkGithubUpdate(curVer).then(function (info) {
+        info.otaInstalledVersion = (storeData.ota && storeData.ota.version) || null;
+        info.serviceVersion = SERVICE_VERSION;
+        sendJson(res, 200, info);
+      }).catch(function (e) {
+        sendJson(res, 502, { ok: false, error: e && e.message ? e.message : String(e) });
+      });
+      return;
+    }
+
+    // OTA Apply Update (downloads, validates, and saves new UI + Service to disk)
+    if (pathname === '/api/apply-update' && req.method === 'POST') {
+      return readRequestBody(req, function (err, raw) {
+        if (err) return sendJson(res, 400, { error: err.message });
+        var body = safeJsonParse(raw, {});
+        applyGithubUpdate(body.tag, body.version).then(function (result) {
+          sendJson(res, 200, result);
+        }).catch(function (e) {
+          sendJson(res, 502, { ok: false, error: e && e.message ? e.message : String(e) });
+        });
+      });
+    }
+
+    // OTA Installed UI Payload
+    if (pathname === '/api/ota/ui') {
+      if (storeData.ota && storeData.ota.html && storeData.ota.version) {
+        return sendJson(res, 200, {
+          ok: true,
+          ota: {
+            version: storeData.ota.version,
+            tag: storeData.ota.tag,
+            html: storeData.ota.html,
+            updatedAt: storeData.ota.updatedAt
+          }
+        });
+      }
+      return sendJson(res, 200, { ok: true, ota: null });
+    }
+
+    // OTA Reset (failsafe revert to base build)
+    if (pathname === '/api/ota/reset' && req.method === 'POST') {
+      storeData.ota = null;
+      saveStoreNow();
+      return sendJson(res, 200, { ok: true });
     }
 
     // Stream Format Sniffer (detects real HLS/MP4/MKV/WebM/DASH even without extension)
@@ -2539,6 +2710,20 @@
       if (typeof global !== 'undefined') global.__VEGA_TV_SERVICE_STARTED__ = true;
       console.log('[Monu] Service v' + SERVICE_VERSION + ' listening on http://127.0.0.1:' + port);
     });
+  }
+
+  // Safe boot-time OTA service loader: if a newer verified service.js was installed in-app, run it instead!
+  if (typeof global !== 'undefined' && !global.__MONU_OTA_SERVICE_BOOTED__ &&
+      storeData.ota && storeData.ota.serviceCode && storeData.ota.version &&
+      compareSemver(storeData.ota.version, SERVICE_VERSION) > 0) {
+    global.__MONU_OTA_SERVICE_BOOTED__ = true;
+    try {
+      vm.runInThisContext(storeData.ota.serviceCode, { filename: 'monu-ota-service-' + storeData.ota.version + '.js' });
+      console.log('[Monu] Booted OTA service v' + storeData.ota.version);
+      return;
+    } catch (otaErr) {
+      console.error('[Monu] OTA service failed, falling back to base v' + SERVICE_VERSION + ':', otaErr && otaErr.message);
+    }
   }
 
   startServer(0);
