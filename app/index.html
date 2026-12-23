@@ -9,14 +9,14 @@
   --accent: #FFFFFF;
   --accent-text: #111115;
   --accent-soft: rgba(255, 255, 255, 0.14);
-  --bg: #08080B;
-  --surface-low: #121216;
-  --surface: #18181E;
-  --surface-high: #23232B;
-  --border: rgba(255, 255, 255, 0.10);
-  --text: #F5F5F7;
-  --muted: #A4A4B2;
-  --dim: #72727F;
+  --bg: #06060A;
+  --surface-low: #0F1016;
+  --surface: #15161E;
+  --surface-high: #1E202B;
+  --border: rgba(255, 255, 255, 0.08);
+  --text: #F6F7FA;
+  --muted: #9EA2B3;
+  --dim: #6B6F80;
   --danger: #FF6B6B;
   --ok: #4ADE80;
   --warn: #FBBF24;
@@ -29,7 +29,7 @@ html, body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: var(--bg);
+  background: linear-gradient(135deg, #06060A 0%, #0C0D14 55%, #07070B 100%);
   color: var(--text);
   font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   font-size: 16px;
@@ -148,21 +148,32 @@ button, input {
 .brand-tag { font-size: 10px; color: var(--muted); letter-spacing: 1.4px; text-transform: uppercase; }
 
 .rail-item {
+  position: relative;
   display: -webkit-flex; display: flex;
   -webkit-align-items: center; align-items: center;
   padding: 13px 14px;
   margin-bottom: 8px;
-  border-radius: 14px;
+  border-radius: 13px;
   border: 2px solid transparent;
   background: transparent;
   color: var(--muted);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   cursor: pointer;
 }
 .rail-item.active {
-  background: var(--accent-soft);
+  background: rgba(255,255,255,0.09);
   color: var(--text);
+}
+.rail-item.active:before {
+  content: '';
+  position: absolute;
+  left: -14px;
+  top: 12px;
+  bottom: 12px;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--accent);
 }
 .rail-item .icon {
   width: 24px;
@@ -1064,7 +1075,7 @@ button, input {
 (function () {
   'use strict';
 
-  var APP_VERSION = '1.5.1';
+  var APP_VERSION = '1.6.0';
   var SERVICE_PORTS = [8787, 8788, 8789, 8790];
   var SERVICE_URL = 'http://127.0.0.1:8787';
   var SERVICE_INFO = null;
@@ -1415,6 +1426,44 @@ button, input {
     return out;
   }
 
+  // GSAP-style cubic-out smooth scrolling engine (pure ES5, 0 KB weight, interruptible)
+  var scrollAnims = {};
+  var scrollAnimSeq = 0;
+  function smoothScrollTo(el, axis, target, duration) {
+    if (!el) return;
+    if (!el.__animId) el.__animId = ++scrollAnimSeq;
+    var key = el.__animId + ':' + axis;
+    if (scrollAnims[key]) {
+      try {
+        if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(scrollAnims[key]);
+        else clearTimeout(scrollAnims[key]);
+      } catch (e) {}
+      delete scrollAnims[key];
+    }
+    var prop = axis === 'x' ? 'scrollLeft' : 'scrollTop';
+    var maxProp = axis === 'x' ? (el.scrollWidth - el.clientWidth) : (el.scrollHeight - el.clientHeight);
+    var dest = Math.max(0, Math.min(Math.max(0, maxProp), Math.round(target)));
+    var start = el[prop] || 0;
+    var diff = dest - start;
+    if (Math.abs(diff) < 3) { el[prop] = dest; return; }
+    var dur = duration || 240;
+    var t0 = Date.now();
+    var easeOutCubic = function (t) { var u = 1 - t; return 1 - u * u * u; };
+    function step() {
+      var elapsed = Date.now() - t0;
+      var p = Math.min(1, elapsed / dur);
+      el[prop] = Math.round(start + diff * easeOutCubic(p));
+      if (p < 1) {
+        if (typeof requestAnimationFrame === 'function') scrollAnims[key] = requestAnimationFrame(step);
+        else scrollAnims[key] = setTimeout(step, 16);
+      } else {
+        delete scrollAnims[key];
+      }
+    }
+    if (typeof requestAnimationFrame === 'function') scrollAnims[key] = requestAnimationFrame(step);
+    else scrollAnims[key] = setTimeout(step, 16);
+  }
+
   function setFocus(el) {
     if (!el) return;
     // Always blur any active <input> when moving focus to a non-input element on TV!
@@ -1429,18 +1478,22 @@ button, input {
       var rect = el.getBoundingClientRect();
       var main = document.getElementById('main');
       if (activeLayer === 'main' && main.contains(el)) {
-        if (rect.top < 70) main.scrollTop += rect.top - 90;
-        else if (rect.bottom > window.innerHeight - 40) main.scrollTop += rect.bottom - window.innerHeight + 60;
-        var row = el.parentNode;
-        if (row && row.classList && row.classList.contains('row-scroll')) {
-          var rRect = row.getBoundingClientRect();
-          if (rect.left < rRect.left + 20) row.scrollLeft += rect.left - rRect.left - 36;
-          else if (rect.right > rRect.right - 20) row.scrollLeft += rect.right - rRect.right + 36;
+        if (rect.top < 78) smoothScrollTo(main, 'y', main.scrollTop + rect.top - 104, 240);
+        else if (rect.bottom > window.innerHeight - 44) smoothScrollTo(main, 'y', main.scrollTop + rect.bottom - window.innerHeight + 68, 240);
+        var scroller = el.parentNode;
+        while (scroller && scroller !== main) {
+          if (scroller.classList && (scroller.classList.contains('row-scroll') || scroller.classList.contains('chips'))) {
+            var rRect = scroller.getBoundingClientRect();
+            if (rect.left < rRect.left + 32) smoothScrollTo(scroller, 'x', scroller.scrollLeft + rect.left - rRect.left - 48, 200);
+            else if (rect.right > rRect.right - 32) smoothScrollTo(scroller, 'x', scroller.scrollLeft + rect.right - rRect.right + 48, 200);
+            break;
+          }
+          scroller = scroller.parentNode;
         }
       } else if (activeLayer === 'info') {
         var io = document.getElementById('info-overlay');
-        if (rect.top < 40) io.scrollTop += rect.top - 60;
-        else if (rect.bottom > window.innerHeight - 40) io.scrollTop += rect.bottom - window.innerHeight + 60;
+        if (rect.top < 48) smoothScrollTo(io, 'y', io.scrollTop + rect.top - 72, 240);
+        else if (rect.bottom > window.innerHeight - 48) smoothScrollTo(io, 'y', io.scrollTop + rect.bottom - window.innerHeight + 72, 240);
       }
     } catch (e) {}
   }
@@ -1455,6 +1508,24 @@ button, input {
     setFocus(list[0]);
   }
 
+  function getHorizContainer(el) {
+    var cur = el && el.parentNode;
+    while (cur && cur !== document.body) {
+      if (cur.classList && (
+        cur.classList.contains('row-scroll') ||
+        cur.classList.contains('chips') ||
+        cur.classList.contains('kb-row') ||
+        cur.classList.contains('hero-actions') ||
+        cur.classList.contains('search-bar') ||
+        cur.classList.contains('player-controls')
+      )) {
+        return cur;
+      }
+      cur = cur.parentNode;
+    }
+    return null;
+  }
+
   function moveFocus(dir) {
     var list = getFocusables();
     if (list.length === 0) return;
@@ -1462,6 +1533,47 @@ button, input {
       setFocus(list[0]);
       return;
     }
+
+    // 1) Deterministic Left/Right inside horizontal rows, chip bars, keyboard rows, hero actions, player bar!
+    if (dir === 'left' || dir === 'right') {
+      var hBox = getHorizContainer(focusedEl);
+      if (hBox) {
+        var siblings = [];
+        var raw = hBox.querySelectorAll('[data-focus]');
+        for (var s = 0; s < raw.length; s++) {
+          if (raw[s].offsetParent !== null && !raw[s].disabled) siblings.push(raw[s]);
+        }
+        var si = siblings.indexOf(focusedEl);
+        if (si !== -1) {
+          if (dir === 'right' && si + 1 < siblings.length) {
+            return setFocus(siblings[si + 1]);
+          }
+          if (dir === 'left' && si - 1 >= 0) {
+            return setFocus(siblings[si - 1]);
+          }
+          // At left edge of main-layer row/chip bar -> jump straight to active sidebar rail item!
+          if (dir === 'left' && si === 0 && activeLayer === 'main') {
+            var activeRail = document.querySelector('.rail-item.active') || document.querySelector('.rail-item');
+            if (activeRail) return setFocus(activeRail);
+          }
+          // At right edge of a horizontal row/chip bar/player bar -> stay put cleanly instead of jumping randomly
+          if (dir === 'right' && si === siblings.length - 1 && (hBox.classList.contains('row-scroll') || hBox.classList.contains('chips') || hBox.classList.contains('player-controls'))) {
+            return;
+          }
+        }
+      }
+      // Pressing Right from sidebar rail -> jump smoothly into the main content area!
+      if (dir === 'right' && activeLayer === 'main' && focusedEl.classList.contains('rail-item')) {
+        var mem = focusMemory[state.screen];
+        if (mem && document.getElementById('main').contains(mem) && mem.offsetParent !== null && !mem.classList.contains('rail-item')) {
+          return setFocus(mem);
+        }
+        var firstMain = document.querySelector('#main [data-focus]');
+        if (firstMain) return setFocus(firstMain);
+      }
+    }
+
+    // 2) Smart overlap-aware geometric navigation for Up/Down and cross-container moves
     var cur = focusedEl.getBoundingClientRect();
     var cx = cur.left + cur.width / 2;
     var cy = cur.top + cur.height / 2;
@@ -1477,14 +1589,23 @@ button, input {
       var dx = ex - cx;
       var dy = ey - cy;
 
-      if (dir === 'left' && dx >= -4) continue;
-      if (dir === 'right' && dx <= 4) continue;
+      if (dir === 'left' && r.right > cur.left + 8 && dx >= -1) continue;
+      if (dir === 'right' && r.left < cur.right - 8 && dx <= 1) continue;
       if (dir === 'up' && dy >= -4) continue;
       if (dir === 'down' && dy <= 4) continue;
 
       var primary = (dir === 'left' || dir === 'right') ? Math.abs(dx) : Math.abs(dy);
       var secondary = (dir === 'left' || dir === 'right') ? Math.abs(dy) : Math.abs(dx);
-      var score = primary + secondary * 2.6;
+      // Strongly prefer elements that overlap on the perpendicular axis so Up/Down stay in column
+      var overlapBonus = 1;
+      if (dir === 'up' || dir === 'down') {
+        var ovX = Math.min(cur.right, r.right) - Math.max(cur.left, r.left);
+        if (ovX > 0) overlapBonus = 0.55;
+      } else {
+        var ovY = Math.min(cur.bottom, r.bottom) - Math.max(cur.top, r.top);
+        if (ovY > 0) overlapBonus = 0.55;
+      }
+      var score = (primary + secondary * 2.2) * overlapBonus;
       if (score < bestScore) {
         bestScore = score;
         best = el;
@@ -1609,16 +1730,106 @@ button, input {
     if (homeData.heroIdx >= heroes.length) homeData.heroIdx = 0;
   }
 
+  function fetchMissingRows(prov, entry, targetIsSingle, onUpdate) {
+    var catalog = entry.catalog || [];
+    var maxRows = targetIsSingle ? catalog.length : Math.min(catalog.length, 2);
+    var todo = [];
+    for (var i = 0; i < maxRows; i++) {
+      if (!entry.rows[i] || entry.rows[i].length === 0) todo.push(i);
+    }
+    if (todo.length === 0) {
+      entry.fullLoaded = targetIsSingle || catalog.length <= 2;
+      return onUpdate(false);
+    }
+
+    var pk = provKey(prov);
+    var doneCount = 0;
+    var rowErrs = 0;
+    var lastRowErr = '';
+    var nextPtr = 0;
+    var active = 0;
+    var MAX_ROW_CONC = 2;
+
+    function finishOne(failed, errMsg) {
+      doneCount++;
+      if (failed) { rowErrs++; lastRowErr = errMsg || 'timeout'; }
+      if (doneCount >= todo.length) {
+        entry.fullLoaded = targetIsSingle || catalog.length <= 2;
+        if (rowErrs === todo.length && Object.keys(entry.rows).length === 0 && state.homeScope === pk) {
+          entry.error = lastRowErr;
+          homeData.error = lastRowErr;
+        }
+        onUpdate(false);
+      } else {
+        onUpdate(true);
+        pump();
+      }
+    }
+
+    function pump() {
+      while (active < MAX_ROW_CONC && nextPtr < todo.length) {
+        (function (idx) {
+          active++;
+          var settled = false;
+          // Hard 16s watchdog so no hung row can ever keep a provider tab spinning forever!
+          var wd = setTimeout(function () {
+            if (settled) return;
+            settled = true;
+            active--;
+            if (!entry.rows[idx]) entry.rows[idx] = [];
+            finishOne(true, 'Row timed out');
+          }, 16000);
+          apiCallProvider(prov, 'posts', 'getPosts', {
+            filter: catalog[idx].filter,
+            page: 1,
+            providerValue: prov.value
+          }, function (pErr, posts) {
+            if (settled) return;
+            settled = true;
+            clearTimeout(wd);
+            active--;
+            if (pErr) {
+              if (!entry.rows[idx]) entry.rows[idx] = [];
+              finishOne(true, pErr.message || String(pErr));
+            } else {
+              entry.rows[idx] = Array.isArray(posts) ? posts : [];
+              finishOne(false, '');
+            }
+          });
+        })(todo[nextPtr++]);
+      }
+    }
+    pump();
+  }
+
   function loadProviderIntoCache(prov, force, onUpdate) {
     var pk = provKey(prov);
     var existing = providerCache[pk];
     var targetIsSingle = state.homeScope !== 'all';
+
+    // CRITICAL FIX: NEVER wipe already-loaded rows when upgrading from All-Providers to a single provider tab!
     if (!force && existing && (Date.now() - existing.time) < CACHE_TTL_MS && existing.catalog.length > 0) {
-      // If user clicked a separate provider tab and we only loaded 2 rows in All-Providers mode, fetch remaining rows now!
-      var hasAllRows = !targetIsSingle || existing.fullLoaded;
-      if (hasAllRows) return onUpdate(false);
+      if (targetIsSingle && !existing.fullLoaded) {
+        return fetchMissingRows(prov, existing, true, onUpdate);
+      }
+      return onUpdate(false);
     }
+
+    var catSettled = false;
+    var catWatchdog = setTimeout(function () {
+      if (catSettled) return;
+      catSettled = true;
+      if (!providerCache[pk]) {
+        providerCache[pk] = { time: Date.now(), catalog: [], genres: [], rows: {}, error: 'Catalog request timed out', fullLoaded: false };
+      }
+      if (state.homeScope === pk) homeData.error = 'Catalog request timed out';
+      onUpdate(false);
+    }, 15000);
+
     apiCallProvider(prov, 'catalog', null, {}, function (err, catRes) {
+      if (catSettled) return;
+      catSettled = true;
+      clearTimeout(catWatchdog);
       if (err) {
         providerCache[pk] = { time: Date.now(), catalog: [], genres: [], rows: {}, error: err.message, fullLoaded: false };
         if (state.homeScope === pk) homeData.error = err.message;
@@ -1626,41 +1837,14 @@ button, input {
       }
       var catalog = (catRes && Array.isArray(catRes.catalog)) ? catRes.catalog : [];
       var genres = (catRes && Array.isArray(catRes.genres)) ? catRes.genres : [];
-      var entry = { time: Date.now(), catalog: catalog, genres: genres, rows: {}, error: '', fullLoaded: targetIsSingle || catalog.length <= 2 };
+      var prevRows = (!force && existing && existing.rows) ? existing.rows : {};
+      var entry = { time: Date.now(), catalog: catalog, genres: genres, rows: prevRows, error: '', fullLoaded: false };
       providerCache[pk] = entry;
       if (catalog.length === 0) {
         if (state.homeScope === pk) homeData.error = 'Provider returned an empty catalog.';
         return onUpdate(false);
       }
-
-      // Low-RAM TV optimization: 2 rows per provider in All-Providers mode, ALL rows when viewing a single provider tab
-      var maxRows = targetIsSingle ? catalog.length : Math.min(catalog.length, 2);
-      var rem = maxRows;
-      var rowErrs = 0;
-      var lastRowErr = '';
-      for (var i = 0; i < maxRows; i++) {
-        (function (idx) {
-          apiCallProvider(prov, 'posts', 'getPosts', {
-            filter: catalog[idx].filter,
-            page: 1,
-            providerValue: prov.value
-          }, function (pErr, posts) {
-            if (pErr) {
-              rowErrs++;
-              lastRowErr = pErr.message || String(pErr);
-              entry.rows[idx] = [];
-            } else {
-              entry.rows[idx] = Array.isArray(posts) ? posts : [];
-            }
-            rem--;
-            if (rem === 0 && rowErrs === maxRows && state.homeScope === pk) {
-              entry.error = lastRowErr;
-              homeData.error = lastRowErr;
-            }
-            onUpdate(rem > 0);
-          });
-        })(i);
-      }
+      fetchMissingRows(prov, entry, targetIsSingle, onUpdate);
     });
   }
 
@@ -2419,7 +2603,7 @@ button, input {
       '  <div class="panel">' +
       '    <div class="panel-title">About & Credits</div>' +
       '    <div class="panel-desc" style="margin-bottom:0;">' +
-      '      <strong>Monu for TizenBrew</strong> v1.5.1<br/>' +
+      '      <strong>Monu for TizenBrew</strong> v1.6.0<br/>' +
       '      Unofficial modification of Vega.<br/>' +
       '      Based on Vega, developed by Vega Org and its contributors.<br/>' +
       '      Original project: https://github.com/vega-org/vega-app<br/>' +
