@@ -33,7 +33,7 @@
     return;
   }
 
-  var SERVICE_VERSION = '1.8.0';
+  var SERVICE_VERSION = '1.9.0';
   var MONU_REPO = 'mohit-harne/Monu_App';
   var DEFAULT_PORTS = [8787, 8788, 8789, 8790];
   var activePort = 8787;
@@ -2061,6 +2061,257 @@
   }
 
   // =========================================================================
+  // Multi-Connection HTTP Range Chunk Accelerator (/fast)
+  // Inspired by Ghost Downloader's concurrent byte-range chunking,
+  // implemented in pure ES5 with bounded RAM (safe for low-RAM Samsung TVs).
+  // =========================================================================
+  var FAST_CHUNK_SIZE = 1024 * 1024; // 1 MB per chunk
+  var FAST_MAX_WORKERS = 4;          // 4 concurrent Range connections
+  var FAST_MAX_CACHE = 12;           // 12 MB cap per active stream
+  var FAST_PREFETCH_AHEAD = 6;       // Keep up to 6 MB buffered ahead
+  var fastMetaCache = {};            // url -> { totalSize, contentType, acceptRanges, headers, time }
+
+  function parseContentRangeTotal(cr) {
+    if (!cr) return 0;
+    var m = String(cr).match(/\/(\d+)\s*$/);
+    return m ? (parseInt(m[1], 10) || 0) : 0;
+  }
+
+  function probeFastMeta(targetUrl, baseHeaders, cb) {
+    var cached = fastMetaCache[targetUrl];
+    if (cached && (Date.now() - cached.time) < 5 * 60 * 1000) {
+      return cb(null, cached);
+    }
+    function attempt(hdrs, canRetry) {
+      var pHdr = cloneHeaders(hdrs);
+      pHdr['Range'] = 'bytes=0-0';
+      httpRequest({
+        url: targetUrl,
+        method: 'GET',
+        headers: pHdr,
+        rawStream: true,
+        timeout: 10000
+      }, function (err, up) {
+        if (err) return cb(err);
+        if ((up.status === 403 || up.status === 401) && canRetry && (hasHeader(hdrs, 'referer') || hasHeader(hdrs, 'origin'))) {
+          try { up.stream.destroy(); } catch (e) {}
+          var cleanHdr = cloneHeaders(hdrs);
+          for (var ck in cleanHdr) {
+            if (ck.toLowerCase() === 'referer' || ck.toLowerCase() === 'origin') delete cleanHdr[ck];
+          }
+          return attempt(cleanHdr, false);
+        }
+        try { up.stream.destroy(); } catch (e) {}
+        var total = parseContentRangeTotal(up.headers['content-range']);
+        var ct = up.headers['content-type'] || '';
+        if (!ct) {
+          if (/\.mp4(\?|$)/i.test(targetUrl)) ct = 'video/mp4';
+          else if (/\.mkv(\?|$)/i.test(targetUrl)) ct = 'video/x-matroska';
+          else if (/\.webm(\?|$)/i.test(targetUrl)) ct = 'video/webm';
+        }
+        var meta = {
+          totalSize: total,
+          contentType: ct,
+          acceptRanges: up.status === 206 && total > 0,
+          headers: hdrs,
+          time: Date.now()
+        };
+        fastMetaCache[targetUrl] = meta;
+        cb(null, meta);
+      });
+    }
+    attempt(baseHeaders, true);
+  }
+
+  function handleFastStream(req, res, targetUrl, customHeaders) {
+    var reqHeaders = cloneHeaders(customHeaders);
+    var clientClosed = false;
+    var activeReqs = [];
+    res.on('close', function () {
+      if (!res.finished && !res.writableEnded) {
+        clientClosed = true;
+        for (var i = 0; i < activeReqs.length; i++) {
+          try { activeReqs[i].destroy(); } catch (e) {}
+        }
+        activeReqs = [];
+      }
+    });
+
+    function fallbackProxy() {
+      if (clientClosed) return;
+      var pHdr = cloneHeaders(reqHeaders);
+      if (req.headers.range) pHdr['Range'] = req.headers.range;
+      httpRequest({
+        url: targetUrl,
+        method: req.method === 'HEAD' ? 'HEAD' : 'GET',
+        headers: pHdr,
+        rawStream: true,
+        timeout: 25000
+      }, function (err, up) {
+        if (clientClosed) { if (up && up.stream) { try { up.stream.destroy(); } catch (e) {} } return; }
+        if (err) return sendJson(res, 502, { error: err.message });
+        setCors(res);
+        res.statusCode = up.status || 200;
+        var ph = ['content-type', 'content-length', 'content-range', 'accept-ranges', 'cache-control'];
+        for (var i = 0; i < ph.length; i++) { if (up.headers[ph[i]]) res.setHeader(ph[i], up.headers[ph[i]]); }
+        if (!res.getHeader('accept-ranges') && (up.status === 200 || up.status === 206)) res.setHeader('accept-ranges', 'bytes');
+        if (req.method === 'HEAD') { try { up.stream.destroy(); } catch (e) {} return res.end(); }
+        up.stream.on('error', function () { try { res.end(); } catch (e) {} });
+        up.stream.pipe(res);
+      });
+    }
+
+    probeFastMeta(targetUrl, reqHeaders, function (err, meta) {
+      if (clientClosed) return;
+      if (err || !meta || !meta.acceptRanges || meta.totalSize < FAST_CHUNK_SIZE * 2) {
+        return fallbackProxy();
+      }
+      var total = meta.totalSize;
+      var start = 0;
+      var end = total - 1;
+      var isRangeReq = false;
+      if (req.headers.range) {
+        var rm = String(req.headers.range).match(/bytes=(\d*)-(\d*)/i);
+        if (rm) {
+          isRangeReq = true;
+          if (rm[1]) start = parseInt(rm[1], 10) || 0;
+          if (rm[2]) end = Math.min(total - 1, parseInt(rm[2], 10));
+          if (!rm[1] && rm[2]) {
+            var tail = parseInt(rm[2], 10) || 0;
+            start = Math.max(0, total - tail);
+            end = total - 1;
+          }
+        }
+      }
+      if (start >= total || start > end) {
+        setCors(res);
+        res.statusCode = 416;
+        res.setHeader('Content-Range', 'bytes */' + total);
+        return res.end();
+      }
+
+      var contentLen = (end - start) + 1;
+      setCors(res);
+      res.statusCode = isRangeReq ? 206 : 200;
+      if (meta.contentType) res.setHeader('Content-Type', meta.contentType);
+      res.setHeader('Content-Length', String(contentLen));
+      res.setHeader('Accept-Ranges', 'bytes');
+      if (isRangeReq) res.setHeader('Content-Range', 'bytes ' + start + '-' + end + '/' + total);
+      res.setHeader('X-Monu-Fast', 'range-4x');
+      if (req.method === 'HEAD') return res.end();
+
+      // Bounded sliding-window chunk cache (4 parallel Range workers!)
+      var curByte = start;
+      var curChunk = Math.floor(start / FAST_CHUNK_SIZE);
+      var endChunk = Math.floor(end / FAST_CHUNK_SIZE);
+      var chunkBufs = {}; // chunkIdx -> Buffer
+      var inflight = {};  // chunkIdx -> true
+      var workers = 0;
+      var failed = false;
+      var draining = false;
+
+      function evictOldChunks(minKeep) {
+        var keys = Object.keys(chunkBufs);
+        if (keys.length <= FAST_MAX_CACHE) return;
+        for (var i = 0; i < keys.length; i++) {
+          var ci = parseInt(keys[i], 10);
+          if (ci < minKeep) delete chunkBufs[ci];
+        }
+      }
+
+      function fetchChunk(cIdx) {
+        if (clientClosed || failed || cIdx > endChunk || chunkBufs[cIdx] || inflight[cIdx]) return;
+        inflight[cIdx] = true;
+        workers++;
+        var cStart = cIdx * FAST_CHUNK_SIZE;
+        var cEnd = Math.min(total - 1, cStart + FAST_CHUNK_SIZE - 1);
+        var hdr = cloneHeaders(meta.headers);
+        hdr['Range'] = 'bytes=' + cStart + '-' + cEnd;
+        httpRequest({
+          url: targetUrl,
+          method: 'GET',
+          headers: hdr,
+          rawStream: true,
+          timeout: 15000
+        }, function (e, up) {
+          if (clientClosed || failed) {
+            workers--;
+            delete inflight[cIdx];
+            if (up && up.stream) { try { up.stream.destroy(); } catch (ex) {} }
+            return;
+          }
+          if (e || (up.status !== 206 && up.status !== 200)) {
+            workers--;
+            delete inflight[cIdx];
+            if (up && up.stream) { try { up.stream.destroy(); } catch (ex) {} }
+            failed = true;
+            try { res.end(); } catch (ex2) {}
+            return;
+          }
+          activeReqs.push(up.stream);
+          var parts = [];
+          up.stream.on('data', function (d) { parts.push(d); });
+          up.stream.on('error', function () {
+            workers--;
+            delete inflight[cIdx];
+            if (!clientClosed && !failed) { failed = true; try { res.end(); } catch (ex) {} }
+          });
+          up.stream.on('end', function () {
+            workers--;
+            delete inflight[cIdx];
+            if (clientClosed || failed) return;
+            chunkBufs[cIdx] = Buffer.concat(parts);
+            pumpWrite();
+            scheduleWorkers();
+          });
+        });
+      }
+
+      function scheduleWorkers() {
+        if (clientClosed || failed) return;
+        var c = curChunk;
+        while (workers < FAST_MAX_WORKERS && c <= Math.min(endChunk, curChunk + FAST_PREFETCH_AHEAD)) {
+          if (!chunkBufs[c] && !inflight[c]) {
+            fetchChunk(c);
+          }
+          c++;
+        }
+      }
+
+      function pumpWrite() {
+        if (clientClosed || failed || draining) return;
+        while (curByte <= end) {
+          var ci = Math.floor(curByte / FAST_CHUNK_SIZE);
+          var buf = chunkBufs[ci];
+          if (!buf) break;
+          var cBase = ci * FAST_CHUNK_SIZE;
+          var sliceStart = curByte - cBase;
+          var sliceEnd = Math.min(buf.length, (end - cBase) + 1);
+          var slice = (sliceStart === 0 && sliceEnd === buf.length) ? buf : buf.slice(sliceStart, sliceEnd);
+          curByte += slice.length;
+          curChunk = Math.floor(curByte / FAST_CHUNK_SIZE);
+          evictOldChunks(curChunk);
+          var ok = res.write(slice);
+          if (!ok) {
+            draining = true;
+            res.once('drain', function () {
+              draining = false;
+              pumpWrite();
+              scheduleWorkers();
+            });
+            return;
+          }
+        }
+        if (curByte > end) {
+          try { res.end(); } catch (e) {}
+        }
+      }
+
+      scheduleWorkers();
+    });
+  }
+
+  // =========================================================================
   // HLS Playlist Rewriter & SRT->VTT Converter
   // =========================================================================
   function buildProxyUrl(baseHost, route, targetUrl, headersObj) {
@@ -2394,6 +2645,15 @@
         up.stream.on('end', finishProbe);
         up.stream.on('error', finishProbe);
       });
+      return;
+    }
+
+    // Fast Multi-Chunk Range Streaming Accelerator (/fast)
+    if (pathname === '/fast') {
+      var fastUrl = query.url;
+      if (!fastUrl) return sendJson(res, 400, { error: 'Missing url parameter' });
+      var fastHeaders = query.headers ? safeJsonParse(query.headers, {}) : {};
+      handleFastStream(req, res, fastUrl, fastHeaders);
       return;
     }
 

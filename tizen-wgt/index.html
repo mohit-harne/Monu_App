@@ -72,11 +72,11 @@ button, input {
 }
 .section { contain: layout style; }
 
-/* Splash Screen */
+/* Splash Screen - Big Aesthetic MONU Loader for 65-inch TV */
 #splash {
   position: fixed;
   top: 0; left: 0; right: 0; bottom: 0;
-  background: radial-gradient(circle at 50% 35%, #1A1A24 0%, #08080B 68%);
+  background: radial-gradient(circle at 50% 42%, #1C2032 0%, #090A10 58%, #050508 100%);
   display: -webkit-flex; display: flex;
   -webkit-flex-direction: column; flex-direction: column;
   -webkit-align-items: center; align-items: center;
@@ -84,27 +84,67 @@ button, input {
   z-index: 900;
 }
 .splash-logo {
-  width: 96px; height: 96px;
-  border-radius: 26px;
-  background: var(--accent);
-  color: var(--accent-text);
+  width: 148px; height: 148px;
+  border-radius: 38px;
+  background: linear-gradient(145deg, #FFFFFF 0%, #DCE2F2 100%);
+  color: #090A10;
   display: -webkit-flex; display: flex;
   -webkit-align-items: center; align-items: center;
   -webkit-justify-content: center; justify-content: center;
-  font-size: 54px; font-weight: 900; letter-spacing: -3px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
-  margin-bottom: 24px;
+  font-size: 86px; font-weight: 900; letter-spacing: -4px;
+  box-shadow: 0 0 80px rgba(255, 255, 255, 0.22), 0 28px 70px rgba(0, 0, 0, 0.72);
+  margin-bottom: 34px;
+  -webkit-animation: monuPulse 2s ease-in-out infinite;
+  animation: monuPulse 2s ease-in-out infinite;
 }
-.splash-title { font-size: 38px; font-weight: 800; letter-spacing: 1px; margin-bottom: 8px; }
-.splash-sub { font-size: 16px; color: var(--muted); margin-bottom: 28px; }
+.splash-title {
+  font-size: 74px;
+  font-weight: 900;
+  letter-spacing: 14px;
+  padding-left: 14px;
+  color: #FFFFFF;
+  text-shadow: 0 6px 32px rgba(255,255,255,0.18);
+  margin-bottom: 12px;
+}
+.splash-kicker {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.52);
+  margin-bottom: 38px;
+}
+.splash-bar {
+  position: relative;
+  width: 340px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.12);
+  overflow: hidden;
+  margin-bottom: 22px;
+}
+.splash-bar-fill {
+  position: absolute;
+  top: 0; bottom: 0; left: 0;
+  width: 42%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255,255,255,0.2) 0%, #FFFFFF 55%, rgba(255,255,255,0.2) 100%);
+  -webkit-animation: monuSlide 1.35s ease-in-out infinite;
+  animation: monuSlide 1.35s ease-in-out infinite;
+}
+.splash-sub { font-size: 20px; font-weight: 600; color: rgba(230,234,245,0.82); }
 .spinner {
-  width: 34px; height: 34px;
-  border: 3px solid rgba(255,255,255,0.16);
+  width: 38px; height: 38px;
+  border: 4px solid rgba(255,255,255,0.16);
   border-top-color: var(--accent);
   border-radius: 50%;
   -webkit-animation: spin 0.8s linear infinite;
   animation: spin 0.8s linear infinite;
 }
+@-webkit-keyframes monuPulse { 0%, 100% { -webkit-transform: scale(1); transform: scale(1); } 50% { -webkit-transform: scale(1.045); transform: scale(1.045); } }
+@keyframes monuPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.045); } }
+@-webkit-keyframes monuSlide { 0% { left: -42%; } 100% { left: 100%; } }
+@keyframes monuSlide { 0% { left: -42%; } 100% { left: 100%; } }
 @-webkit-keyframes spin { to { -webkit-transform: rotate(360deg); transform: rotate(360deg); } }
 @keyframes spin { to { transform: rotate(360deg); } }
 
@@ -115,18 +155,21 @@ button, input {
   display: -webkit-flex; display: flex;
 }
 
-/* Left Navigation Rail - Modern Collapsible Floating Dock for 65-inch TV */
+/* Left Navigation Rail - BIG & Readable Collapsible Dock for 65-inch TV */
 #rail {
-  width: 256px;
+  width: 304px;
   height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
   background: #0C0D14;
-  border-right: 1px solid rgba(255,255,255,0.09);
-  padding: 24px 16px;
+  border-right: 1px solid rgba(255,255,255,0.10);
+  padding: 28px 18px;
   display: -webkit-flex; display: flex;
   -webkit-flex-direction: column; flex-direction: column;
   -webkit-flex-shrink: 0; flex-shrink: 0;
   z-index: 40;
 }
+#rail::-webkit-scrollbar { display: none; }
 #app.sidebar-collapsed #rail {
   display: none !important;
 }
@@ -149,23 +192,23 @@ button, input {
   padding: 0;
 }
 .brand-mark {
-  width: 48px; height: 48px; border-radius: 14px;
+  width: 56px; height: 56px; border-radius: 16px;
   background: var(--accent); color: var(--accent-text);
-  font-weight: 900; font-size: 27px;
+  font-weight: 900; font-size: 32px;
   display: -webkit-flex; display: flex;
   -webkit-align-items: center; align-items: center;
   -webkit-justify-content: center; justify-content: center;
-  margin-right: 14px;
+  margin-right: 16px;
   -webkit-flex-shrink: 0; flex-shrink: 0;
 }
-.brand-name { font-size: 26px; font-weight: 800; letter-spacing: 0.3px; }
-.brand-tag { font-size: 11px; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; font-weight: 700; }
+.brand-name { font-size: 32px; font-weight: 800; letter-spacing: 0.3px; }
+.brand-tag { font-size: 13px; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; font-weight: 700; }
 
 .rail-hide-btn {
-  width: 40px; height: 40px;
-  border-radius: 12px;
-  border: 2px solid rgba(255,255,255,0.10);
-  background: rgba(255,255,255,0.06);
+  width: 46px; height: 46px;
+  border-radius: 14px;
+  border: 2px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.07);
   color: var(--muted);
   display: -webkit-flex; display: flex;
   -webkit-align-items: center; align-items: center;
@@ -173,7 +216,7 @@ button, input {
   cursor: pointer;
   -webkit-flex-shrink: 0; flex-shrink: 0;
 }
-.rail-hide-btn svg { width: 20px; height: 20px; display: block; }
+.rail-hide-btn svg { width: 24px; height: 24px; display: block; }
 .rail-hide-btn.focused { color: #fff; background: rgba(255,255,255,0.18); }
 
 .rail-nav-group {
@@ -184,32 +227,32 @@ button, input {
   position: relative;
   display: -webkit-flex; display: flex;
   -webkit-align-items: center; align-items: center;
-  padding: 12px 14px;
-  margin-bottom: 10px;
-  border-radius: 16px;
+  padding: 14px 18px;
+  margin-bottom: 12px;
+  border-radius: 18px;
   border: 2px solid transparent;
-  background: rgba(255,255,255,0.02);
-  color: var(--muted);
-  font-size: 18px;
+  background: rgba(255,255,255,0.03);
+  color: #B4B8CA;
+  font-size: 22px;
   font-weight: 700;
   cursor: pointer;
 }
 .rail-item .icon-box {
-  width: 42px; height: 42px;
-  border-radius: 12px;
-  background: rgba(255,255,255,0.06);
+  width: 50px; height: 50px;
+  border-radius: 14px;
+  background: rgba(255,255,255,0.08);
   display: -webkit-flex; display: flex;
   -webkit-align-items: center; align-items: center;
   -webkit-justify-content: center; justify-content: center;
-  margin-right: 14px;
+  margin-right: 16px;
   -webkit-flex-shrink: 0; flex-shrink: 0;
 }
 .rail-item .icon-box svg {
-  width: 22px; height: 22px; display: block;
+  width: 26px; height: 26px; display: block;
 }
 .rail-item.active {
-  background: rgba(255,255,255,0.11);
-  border-color: rgba(255,255,255,0.14);
+  background: rgba(255,255,255,0.13);
+  border-color: rgba(255,255,255,0.16);
   color: #FFFFFF;
 }
 .rail-item.active .icon-box {
@@ -219,20 +262,20 @@ button, input {
 .rail-item.active:before {
   content: '';
   position: absolute;
-  left: -16px;
-  top: 14px;
-  bottom: 14px;
-  width: 5px;
-  border-radius: 0 5px 5px 0;
+  left: -18px;
+  top: 16px;
+  bottom: 16px;
+  width: 6px;
+  border-radius: 0 6px 6px 0;
   background: var(--accent);
 }
 .rail-spacer { -webkit-flex: 1; flex: 1; }
 .rail-status {
-  padding: 14px 16px;
-  border-radius: 16px;
+  padding: 16px 18px;
+  border-radius: 18px;
   background: #13141D;
-  border: 1px solid rgba(255,255,255,0.09);
-  font-size: 13px;
+  border: 1px solid rgba(255,255,255,0.10);
+  font-size: 15px;
   color: var(--muted);
   line-height: 1.5;
 }
@@ -1037,8 +1080,9 @@ button, input {
 <div id="splash">
   <div class="splash-logo">M</div>
   <div class="splash-title">MONU</div>
-  <div class="splash-sub" id="splash-msg">Connecting to local TizenBrew service...</div>
-  <div class="spinner"></div>
+  <div class="splash-kicker">65&quot; Cinema Experience</div>
+  <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+  <div class="splash-sub" id="splash-msg">Starting Monu...</div>
 </div>
 
 <!-- Main Application Shell -->
@@ -1150,11 +1194,12 @@ button, input {
         </div>
         <div class="p-ctrl-group">
           <button class="p-btn" data-focus="player" id="p-sources">Sources</button>
+          <button class="p-btn" data-focus="player" id="p-audio">Audio</button>
           <button class="p-btn" data-focus="player" id="p-subs">Subs</button>
           <button class="p-btn" data-focus="player" id="p-speed">1x</button>
           <button class="p-btn" data-focus="player" id="p-fit">Fit</button>
           <button class="p-btn" data-focus="player" id="p-mute">Mute</button>
-          <button class="p-btn" data-focus="player" id="p-proxy">Proxy</button>
+          <button class="p-btn" data-focus="player" id="p-proxy">Direct</button>
           <button class="p-btn" data-focus="player" id="p-back">Exit</button>
         </div>
       </div>
@@ -1176,7 +1221,7 @@ button, input {
 (function () {
   'use strict';
 
-  var APP_VERSION = '1.8.0';
+  var APP_VERSION = '1.9.0';
   var SERVICE_PORTS = [8787, 8788, 8789, 8790];
   var SERVICE_URL = 'http://127.0.0.1:8787';
   var SERVICE_INFO = null;
@@ -1623,6 +1668,11 @@ button, input {
           }
           scroller = scroller.parentNode;
         }
+      } else if (activeLayer === 'main' && document.getElementById('rail') && document.getElementById('rail').contains(el)) {
+        var rEl = document.getElementById('rail');
+        var rRect2 = el.getBoundingClientRect();
+        if (rRect2.top < 24) rEl.scrollTop = Math.max(0, rEl.scrollTop + rRect2.top - 32);
+        else if (rRect2.bottom > window.innerHeight - 24) rEl.scrollTop = rEl.scrollTop + rRect2.bottom - window.innerHeight + 32;
       } else if (activeLayer === 'info') {
         var io = document.getElementById('info-overlay');
         if (rect.top < 48) smoothScrollTo(io, 'y', io.scrollTop + rect.top - 72, 240);
@@ -1714,12 +1764,14 @@ button, input {
       if (dir === 'down' && ri !== -1 && ri + 1 < railItems.length) return setFocus(railItems[ri + 1]);
       if (dir === 'up' && ri > 0) return setFocus(railItems[ri - 1]);
       if (dir === 'right') {
+        var mainBox = document.getElementById('main');
         var mem = focusMemory[state.screen];
-        if (mem && document.getElementById('main').contains(mem) && mem.offsetParent !== null) {
+        if (mem && mainBox.contains(mem) && mem.offsetParent !== null) {
           return setFocus(mem);
         }
-        var firstMain = document.querySelector('#main [data-focus]');
-        if (firstMain) return setFocus(firstMain);
+        // CRITICAL FIX: Skip hidden #btn-show-rail (display:none when sidebar is expanded)!
+        var visMain = getVisibleFocusIn(mainBox);
+        if (visMain.length > 0) return setFocus(visMain[0]);
       }
       return;
     }
@@ -3147,7 +3199,7 @@ button, input {
     var main = document.getElementById('main');
     var seed = SEEDS[state.settings.seedIndex] || SEEDS[0];
     var engineLabel = state.settings.playerEngine === 'avplay' ? 'Samsung AVPlay' : (state.settings.playerEngine === 'html5' ? 'HTML5 Video' : 'Auto (Recommended)');
-    var proxyLabel = state.settings.proxyMode === 'proxy' ? 'Always Proxy' : (state.settings.proxyMode === 'direct' ? 'Direct First' : 'Auto Fallback');
+    var proxyLabel = state.settings.proxyMode === 'boost' ? 'Boost 4x (Fast Chunk)' : (state.settings.proxyMode === 'proxy' ? 'Always Proxy' : (state.settings.proxyMode === 'direct' ? 'Direct First' : 'Auto Fallback'));
 
     var swatches = '';
     for (var i = 0; i < SEEDS.length; i++) {
@@ -3195,7 +3247,7 @@ button, input {
       '  <div class="panel">' +
       '    <div class="panel-title">About & Credits</div>' +
       '    <div class="panel-desc" style="margin-bottom:0;">' +
-      '      <strong>Monu for TizenBrew</strong> v1.8.0<br/>' +
+      '      <strong>Monu for TizenBrew</strong> v1.9.0<br/>' +
       '      Unofficial modification of Vega.<br/>' +
       '      Based on Vega, developed by Vega Org and its contributors.<br/>' +
       '      Original project: https://github.com/vega-org/vega-app<br/>' +
@@ -3219,7 +3271,7 @@ button, input {
       renderSettings();
     };
     document.getElementById('set-proxy').onclick = function () {
-      var order = ['auto', 'proxy', 'direct'];
+      var order = ['auto', 'boost', 'proxy', 'direct'];
       var next = order[(order.indexOf(state.settings.proxyMode) + 1) % order.length];
       state.settings.proxyMode = next;
       safeStorageSet('settings', state.settings);
@@ -3716,17 +3768,25 @@ button, input {
     return 'unknown';
   }
 
-  function buildPlayableUrl(stream, forceProxy, knownFmt) {
+  function buildPlayableUrl(stream, forceProxy, knownFmt, forceBoost) {
     var rawUrl = stream.link;
     var hasCustomHeaders = stream.headers && Object.keys(stream.headers).length > 0;
     var fmt = knownFmt || detectStreamFormat(stream);
     var isHls = fmt === 'hls';
-    var shouldProxy = forceProxy || state.settings.proxyMode === 'proxy' || (state.settings.proxyMode === 'auto' && hasCustomHeaders);
-    if (!shouldProxy) return { url: rawUrl, isHls: isHls, fmt: fmt, proxied: false };
-    var route = isHls ? 'hls' : 'proxy';
+    var isBoost = Boolean(forceBoost || (state.settings.proxyMode === 'boost' && forceProxy !== false));
+    var shouldProxy = isBoost || forceProxy || state.settings.proxyMode === 'proxy' || (state.settings.proxyMode === 'auto' && hasCustomHeaders);
+    if (!shouldProxy) return { url: rawUrl, isHls: isHls, fmt: fmt, proxied: false, boosted: false };
+    // Multi-connection 4x HTTP Range chunk accelerator (/fast) for direct MP4/MKV/WebM files!
+    var route = isHls ? 'hls' : (isBoost ? 'fast' : 'proxy');
     var pUrl = SERVICE_URL + '/' + route + '?url=' + encodeURIComponent(rawUrl);
     if (hasCustomHeaders) pUrl += '&headers=' + encodeURIComponent(JSON.stringify(stream.headers));
-    return { url: pUrl, isHls: isHls, fmt: fmt, proxied: true };
+    return { url: pUrl, isHls: isHls, fmt: fmt, proxied: true, boosted: Boolean(isBoost && !isHls) };
+  }
+
+  function syncProxyBtnUi() {
+    var pb = document.getElementById('p-proxy');
+    if (!pb) return;
+    pb.textContent = player.useBoost ? 'Boost 4x' : (player.useProxy ? 'Proxy' : 'Direct');
   }
 
   function openPlayer(streams, title, resumeAt, epMeta) {
@@ -3748,7 +3808,10 @@ button, input {
     player.resumeAt = resumeAt || 0;
     player.resumeApplied = false;
     player.fallbackTried = {};
-    player.useProxy = state.settings.proxyMode === 'proxy';
+    player.useBoost = state.settings.proxyMode === 'boost';
+    player.useProxy = state.settings.proxyMode === 'proxy' || player.useBoost;
+    player.audioIndex = 0;
+    syncProxyBtnUi();
 
     activeLayer = 'player';
     document.getElementById('player-overlay').classList.remove('hidden');
@@ -3788,14 +3851,15 @@ button, input {
   }
 
   function startStreamEngine(st, fmt, forceProxy, seekTo) {
-    var resolved = buildPlayableUrl(st, forceProxy, fmt);
+    var resolved = buildPlayableUrl(st, forceProxy, fmt, player.useBoost);
     player.detectedFmt = fmt;
-    player.useProxy = Boolean(forceProxy);
+    player.useProxy = Boolean(resolved.proxied);
+    syncProxyBtnUi();
 
     var fmtLabel = (fmt === 'unknown' ? 'AUTO' : fmt.toUpperCase()) + (st.quality ? (' ' + st.quality) : '');
     document.getElementById('p-fmt-pill').textContent = fmtLabel;
     document.getElementById('p-sub').textContent = (st.server || 'Source') + (st.quality ? (' \u2022 ' + st.quality) : '');
-    document.getElementById('p-mode-pill').textContent = resolved.proxied ? 'Proxy' : 'Direct';
+    document.getElementById('p-mode-pill').textContent = resolved.boosted ? 'Boost 4x' : (resolved.proxied ? 'Proxy' : 'Direct');
     document.getElementById('player-spinner').classList.remove('hidden');
     document.getElementById('player-error').classList.add('hidden');
 
@@ -3853,7 +3917,15 @@ button, input {
         if (!player.open || player.streams[player.streamIndex] !== st) return;
         if (HlsLib && HlsLib.isSupported()) {
           document.getElementById('p-mode-pill').textContent = 'HLS.js' + (resolved.proxied ? '+Proxy' : '');
-          var hls = new HlsLib({ enableWorker: false, maxBufferLength: 20, maxMaxBufferLength: 40, backBufferLength: 10 });
+          var hls = new HlsLib({
+            enableWorker: false,
+            maxBufferLength: 35,
+            maxMaxBufferLength: 60,
+            maxBufferSize: 30 * 1000 * 1000,
+            fragLoadingMaxRetry: 4,
+            manifestLoadingMaxRetry: 3,
+            backBufferLength: 12
+          });
           player.hlsInst = hls;
           hls.loadSource(resolved.url);
           hls.attachMedia(video);
@@ -4374,8 +4446,20 @@ button, input {
     };
     document.getElementById('p-proxy').onclick = function () {
       player.fallbackTried = {};
-      loadStreamAt(player.streamIndex, !player.useProxy, video.currentTime);
-      showToast(player.useProxy ? 'Switched to Local Proxy' : 'Switched to Direct Stream');
+      // Cycle: Direct -> Proxy -> Boost 4x (multi-chunk Range prefetcher!)
+      if (!player.useProxy && !player.useBoost) {
+        player.useProxy = true;
+        player.useBoost = false;
+      } else if (player.useProxy && !player.useBoost) {
+        player.useProxy = true;
+        player.useBoost = true;
+      } else {
+        player.useProxy = false;
+        player.useBoost = false;
+      }
+      syncProxyBtnUi();
+      loadStreamAt(player.streamIndex, player.useProxy, video.currentTime);
+      showToast(player.useBoost ? 'Boost 4x (Multi-Chunk Range Streaming)' : (player.useProxy ? 'Switched to Local Proxy' : 'Switched to Direct Stream'));
     };
     document.getElementById('p-speed').onclick = function () {
       var speeds = [0.75, 1, 1.25, 1.5, 2];
@@ -4395,6 +4479,83 @@ button, input {
     };
     document.getElementById('p-sources').onclick = openSourcePicker;
     document.getElementById('btn-err-source').onclick = openSourcePicker;
+    document.getElementById('p-audio').onclick = function () {
+      var opts = [];
+      // 1) HLS.js multi-audio tracks
+      if (player.hlsInst && Array.isArray(player.hlsInst.audioTracks) && player.hlsInst.audioTracks.length > 0) {
+        var curHls = player.hlsInst.audioTrack;
+        for (var hi = 0; hi < player.hlsInst.audioTracks.length; hi++) {
+          var ht = player.hlsInst.audioTracks[hi];
+          opts.push({
+            label: ht.name || ht.lang || ('Audio Track ' + (hi + 1)),
+            sub: (ht.lang ? ('Language: ' + ht.lang.toUpperCase()) : 'HLS Audio'),
+            active: hi === curHls,
+            engine: 'hls',
+            idx: hi
+          });
+        }
+      }
+      // 2) Samsung AVPlay hardware audio tracks
+      else if (player.useAvplay && window.webapis && window.webapis.avplay) {
+        try {
+          var allTracks = window.webapis.avplay.getTotalTrackInfo() || [];
+          var aNum = 0;
+          for (var ai = 0; ai < allTracks.length; ai++) {
+            var tk = allTracks[ai];
+            if (!tk || String(tk.type).toUpperCase() !== 'AUDIO') continue;
+            var meta = {};
+            try { meta = JSON.parse(tk.extra_info || '{}'); } catch (pe) {}
+            var lang = meta.language || meta.track_lang || '';
+            var desc = meta.codec || (meta.channels ? (meta.channels + 'ch') : '');
+            opts.push({
+              label: (lang ? lang.toUpperCase() : ('Audio Track ' + (aNum + 1))) + (meta.name ? (' \u2022 ' + meta.name) : ''),
+              sub: desc || ('Track #' + tk.index),
+              active: tk.index === player.audioIndex || (aNum === 0 && !player.audioIndex),
+              engine: 'avplay',
+              idx: tk.index
+            });
+            aNum++;
+          }
+        } catch (ae) {}
+      }
+      // 3) HTML5 <video>.audioTracks
+      else if (video.audioTracks && video.audioTracks.length > 0) {
+        for (var vi = 0; vi < video.audioTracks.length; vi++) {
+          var vt = video.audioTracks[vi];
+          opts.push({
+            label: vt.label || vt.language || ('Audio Track ' + (vi + 1)),
+            sub: vt.language ? ('Language: ' + vt.language.toUpperCase()) : 'Audio',
+            active: Boolean(vt.enabled),
+            engine: 'html5',
+            idx: vi
+          });
+        }
+      }
+
+      if (opts.length === 0) {
+        showToast('This stream has only 1 default audio track');
+        return;
+      }
+      openModal('Select Audio Track', opts, function (choice) {
+        var picked = opts[choice];
+        if (!picked) return;
+        try {
+          if (picked.engine === 'hls' && player.hlsInst) {
+            player.hlsInst.audioTrack = picked.idx;
+          } else if (picked.engine === 'avplay' && window.webapis && window.webapis.avplay) {
+            window.webapis.avplay.setSelectTrack('AUDIO', picked.idx);
+          } else if (picked.engine === 'html5' && video.audioTracks) {
+            for (var xi = 0; xi < video.audioTracks.length; xi++) {
+              video.audioTracks[xi].enabled = (xi === picked.idx);
+            }
+          }
+          player.audioIndex = picked.idx;
+          showToast('Audio: ' + picked.label);
+        } catch (swErr) {
+          showToast('Could not switch audio track: ' + swErr.message);
+        }
+      });
+    };
     document.getElementById('p-subs').onclick = function () {
       var opts = [{ label: 'Off', active: player.subIndex === -1 }];
       for (var i = 0; i < player.subtitles.length; i++) {
@@ -4683,11 +4844,14 @@ button, input {
     setInterval(updateClock, 30000);
     wirePlayerEvents();
 
-    // Rail clicks & Hide Sidebar button
+    // Rail clicks: switch tab & immediately move focus to first visible element inside #main!
     var rails = document.querySelectorAll('.rail-item');
     for (var i = 0; i < rails.length; i++) {
       rails[i].onclick = function () {
-        navigate(this.getAttribute('data-nav'));
+        var targetNav = this.getAttribute('data-nav');
+        navigate(targetNav);
+        var vis = getVisibleFocusIn(document.getElementById('main'));
+        if (vis.length > 0) setFocus(vis[0]);
       };
     }
     var hideRailBtn = document.getElementById('btn-hide-rail');
