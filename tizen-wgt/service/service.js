@@ -33,7 +33,7 @@
     return;
   }
 
-  var SERVICE_VERSION = '1.7.1';
+  var SERVICE_VERSION = '1.8.0';
   var MONU_REPO = 'mohit-harne/Monu_App';
   var DEFAULT_PORTS = [8787, 8788, 8789, 8790];
   var activePort = 8787;
@@ -2225,6 +2225,10 @@
       if (fetchedHtml.length < 5000 || fetchedHtml.indexOf('</html>') === -1) {
         throw new Error('Downloaded app/index.html looks incomplete.');
       }
+      var mVer = fetchedHtml.match(/var\s+APP_VERSION\s*=\s*'([^']+)'/);
+      if (mVer && mVer[1] && compareSemver(mVer[1], finalVersion) !== 0) {
+        finalVersion = String(mVer[1]).replace(/^v/i, '');
+      }
       return fetchTextWithFallback(svcUrls, 20000);
     }).then(function (svcRes) {
       fetchedSvc = svcRes.text || '';
@@ -2302,7 +2306,7 @@
       });
     }
 
-    // OTA Installed UI Payload
+    // OTA Installed UI Payload (JSON API)
     if (pathname === '/api/ota/ui') {
       if (storeData.ota && storeData.ota.html && storeData.ota.version) {
         return sendJson(res, 200, {
@@ -2316,6 +2320,18 @@
         });
       }
       return sendJson(res, 200, { ok: true, ota: null });
+    }
+
+    // OTA Clean Full-Page App Server (replaces broken document.write() with clean navigation!)
+    if (pathname === '/ota/app') {
+      if (storeData.ota && storeData.ota.html) {
+        res.statusCode = 200;
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+        res.setHeader('Pragma', 'no-cache');
+        return res.end(storeData.ota.html);
+      }
+      return sendJson(res, 404, { ok: false, error: 'No OTA update installed' });
     }
 
     // OTA Reset (failsafe revert to base build)

@@ -115,79 +115,143 @@ button, input {
   display: -webkit-flex; display: flex;
 }
 
-/* Left Navigation Rail - sized for 65-inch TV */
+/* Left Navigation Rail - Modern Collapsible Floating Dock for 65-inch TV */
 #rail {
-  width: 236px;
+  width: 256px;
   height: 100%;
-  background: #0B0C12;
-  border-right: 1px solid var(--border);
-  padding: 28px 16px;
+  background: #0C0D14;
+  border-right: 1px solid rgba(255,255,255,0.09);
+  padding: 24px 16px;
   display: -webkit-flex; display: flex;
   -webkit-flex-direction: column; flex-direction: column;
   -webkit-flex-shrink: 0; flex-shrink: 0;
   z-index: 40;
 }
+#app.sidebar-collapsed #rail {
+  display: none !important;
+}
+.show-when-collapsed {
+  display: none !important;
+}
+#app.sidebar-collapsed .show-when-collapsed {
+  display: -webkit-inline-flex !important;
+  display: inline-flex !important;
+}
+.brand-row {
+  display: -webkit-flex; display: flex;
+  -webkit-align-items: center; align-items: center;
+  -webkit-justify-content: space-between; justify-content: space-between;
+  padding: 4px 6px 26px 6px;
+}
 .brand {
   display: -webkit-flex; display: flex;
   -webkit-align-items: center; align-items: center;
-  padding: 6px 10px 28px 10px;
+  padding: 0;
 }
 .brand-mark {
-  width: 46px; height: 46px; border-radius: 13px;
+  width: 48px; height: 48px; border-radius: 14px;
   background: var(--accent); color: var(--accent-text);
-  font-weight: 900; font-size: 26px;
+  font-weight: 900; font-size: 27px;
   display: -webkit-flex; display: flex;
   -webkit-align-items: center; align-items: center;
   -webkit-justify-content: center; justify-content: center;
   margin-right: 14px;
   -webkit-flex-shrink: 0; flex-shrink: 0;
 }
-.brand-name { font-size: 26px; font-weight: 800; letter-spacing: 0.4px; }
-.brand-tag { font-size: 12px; color: var(--muted); letter-spacing: 1.4px; text-transform: uppercase; }
+.brand-name { font-size: 26px; font-weight: 800; letter-spacing: 0.3px; }
+.brand-tag { font-size: 11px; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; font-weight: 700; }
 
+.rail-hide-btn {
+  width: 40px; height: 40px;
+  border-radius: 12px;
+  border: 2px solid rgba(255,255,255,0.10);
+  background: rgba(255,255,255,0.06);
+  color: var(--muted);
+  display: -webkit-flex; display: flex;
+  -webkit-align-items: center; align-items: center;
+  -webkit-justify-content: center; justify-content: center;
+  cursor: pointer;
+  -webkit-flex-shrink: 0; flex-shrink: 0;
+}
+.rail-hide-btn svg { width: 20px; height: 20px; display: block; }
+.rail-hide-btn.focused { color: #fff; background: rgba(255,255,255,0.18); }
+
+.rail-nav-group {
+  display: -webkit-flex; display: flex;
+  -webkit-flex-direction: column; flex-direction: column;
+}
 .rail-item {
   position: relative;
   display: -webkit-flex; display: flex;
   -webkit-align-items: center; align-items: center;
-  padding: 15px 16px;
+  padding: 12px 14px;
   margin-bottom: 10px;
-  border-radius: 14px;
+  border-radius: 16px;
   border: 2px solid transparent;
-  background: transparent;
+  background: rgba(255,255,255,0.02);
   color: var(--muted);
   font-size: 18px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
 }
+.rail-item .icon-box {
+  width: 42px; height: 42px;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.06);
+  display: -webkit-flex; display: flex;
+  -webkit-align-items: center; align-items: center;
+  -webkit-justify-content: center; justify-content: center;
+  margin-right: 14px;
+  -webkit-flex-shrink: 0; flex-shrink: 0;
+}
+.rail-item .icon-box svg {
+  width: 22px; height: 22px; display: block;
+}
 .rail-item.active {
-  background: rgba(255,255,255,0.10);
-  color: var(--text);
+  background: rgba(255,255,255,0.11);
+  border-color: rgba(255,255,255,0.14);
+  color: #FFFFFF;
+}
+.rail-item.active .icon-box {
+  background: var(--accent);
+  color: var(--accent-text);
 }
 .rail-item.active:before {
   content: '';
   position: absolute;
   left: -16px;
-  top: 12px;
-  bottom: 12px;
+  top: 14px;
+  bottom: 14px;
   width: 5px;
-  border-radius: 0 4px 4px 0;
+  border-radius: 0 5px 5px 0;
   background: var(--accent);
-}
-.rail-item .icon {
-  width: 28px;
-  text-align: center;
-  margin-right: 14px;
-  font-size: 20px;
 }
 .rail-spacer { -webkit-flex: 1; flex: 1; }
 .rail-status {
-  padding: 14px;
-  border-radius: 13px;
-  background: var(--surface-low);
-  border: 1px solid var(--border);
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #13141D;
+  border: 1px solid rgba(255,255,255,0.09);
   font-size: 13px;
   color: var(--muted);
-  line-height: 1.45;
+  line-height: 1.5;
+}
+.menu-open-btn {
+  -webkit-align-items: center; align-items: center;
+  padding: 10px 18px;
+  margin-right: 16px;
+  border-radius: 12px;
+  border: 2px solid rgba(255,255,255,0.14);
+  background: #151621;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.menu-open-btn svg { width: 20px; height: 20px; margin-right: 8px; display: block; }
+.topbar-left {
+  display: -webkit-flex; display: flex;
+  -webkit-align-items: center; align-items: center;
 }
 .dot {
   display: inline-block;
@@ -235,12 +299,12 @@ button, input {
 }
 .pill strong { color: var(--text); }
 
-/* Hero Banner - 65-inch scale */
+/* Hero Banner - 65-inch cinema scale */
 .hero {
   position: relative;
-  margin: 10px 40px 30px 40px;
-  height: 410px;
-  border-radius: 24px;
+  margin: 12px 44px 34px 44px;
+  height: 440px;
+  border-radius: 26px;
   overflow: hidden;
   background: #14141A;
   border: 1px solid var(--border);
@@ -282,21 +346,21 @@ button, input {
   -webkit-align-self: flex-start; align-self: flex-start;
 }
 .hero-title {
-  font-size: 46px;
+  font-size: 52px;
   font-weight: 800;
-  line-height: 1.08;
-  margin-bottom: 12px;
+  line-height: 1.06;
+  margin-bottom: 14px;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.hero-meta { font-size: 17px; color: var(--muted); margin-bottom: 14px; }
+.hero-meta { font-size: 18px; color: var(--muted); margin-bottom: 14px; }
 .hero-desc {
-  font-size: 18px;
-  color: rgba(245,245,247,0.84);
+  font-size: 20px;
+  color: rgba(245,245,247,0.85);
   line-height: 1.45;
-  margin-bottom: 24px;
+  margin-bottom: 26px;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -361,22 +425,22 @@ button, input {
   -webkit-justify-content: space-between; justify-content: space-between;
   padding: 0 40px 14px 40px;
 }
-.section-title { font-size: 25px; font-weight: 800; letter-spacing: -0.2px; }
-.section-sub { font-size: 15px; color: var(--muted); }
+.section-title { font-size: 28px; font-weight: 800; letter-spacing: -0.3px; }
+.section-sub { font-size: 16px; color: var(--muted); }
 
 .row-scroll {
   display: -webkit-flex; display: flex;
   overflow-x: auto;
-  padding: 10px 40px 16px 40px;
+  padding: 12px 44px 18px 44px;
 }
 .row-scroll::-webkit-scrollbar { display: none; }
 
 .poster-card {
   position: relative;
-  width: 228px;
+  width: 260px;
   -webkit-flex-shrink: 0; flex-shrink: 0;
-  margin-right: 22px;
-  border-radius: 16px;
+  margin-right: 26px;
+  border-radius: 18px;
   background: var(--surface);
   border: 3px solid var(--border);
   overflow: hidden;
@@ -385,7 +449,7 @@ button, input {
 .poster-art {
   position: relative;
   width: 100%;
-  height: 318px;
+  height: 364px;
   background: #171822;
   overflow: hidden;
 }
@@ -445,12 +509,12 @@ button, input {
   height: 100%;
   background: var(--accent);
 }
-.poster-info { padding: 13px 14px 15px 14px; }
+.poster-info { padding: 14px 16px 16px 16px; }
 .poster-title {
-  font-size: 17px; font-weight: 700; line-height: 1.26;
+  font-size: 19px; font-weight: 700; line-height: 1.25;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.poster-meta { font-size: 14px; color: var(--muted); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.poster-meta { font-size: 15px; color: var(--muted); margin-top: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Grid View */
 .grid {
@@ -609,13 +673,13 @@ button, input {
   margin-bottom: 32px;
 }
 .info-poster {
-  width: 276px; height: 400px;
-  border-radius: 18px;
+  width: 310px; height: 436px;
+  border-radius: 20px;
   background: var(--surface);
   border: 1px solid var(--border);
   overflow: hidden;
   -webkit-flex-shrink: 0; flex-shrink: 0;
-  margin-right: 40px;
+  margin-right: 44px;
 }
 .info-poster img { width: 100%; height: 100%; object-fit: cover; }
 .info-meta-col {
@@ -624,24 +688,24 @@ button, input {
   -webkit-flex-direction: column; flex-direction: column;
   -webkit-justify-content: flex-end; justify-content: flex-end;
 }
-.info-title { font-size: 46px; font-weight: 800; line-height: 1.08; margin-bottom: 14px; }
+.info-title { font-size: 50px; font-weight: 800; line-height: 1.06; margin-bottom: 16px; }
 .info-tags { margin-bottom: 16px; }
 .info-tag {
   display: inline-block;
-  padding: 6px 14px;
+  padding: 6px 15px;
   border-radius: 999px;
   background: rgba(255,255,255,0.12);
   color: var(--text);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   margin: 0 10px 8px 0;
 }
 .info-synopsis {
-  font-size: 19px;
+  font-size: 20px;
   line-height: 1.5;
   color: rgba(245,245,247,0.86);
-  max-width: 900px;
-  margin-bottom: 24px;
+  max-width: 960px;
+  margin-bottom: 26px;
 }
 .info-providers {
   margin: 0 0 22px 0;
@@ -977,23 +1041,31 @@ button, input {
 <!-- Main Application Shell -->
 <div id="app" class="hidden">
   <aside id="rail">
-    <div class="brand">
-      <div class="brand-mark">M</div>
-      <div>
-        <div class="brand-name">Monu</div>
-        <div class="brand-tag">Tizen TV</div>
+    <div class="brand-row">
+      <div class="brand">
+        <div class="brand-mark">M</div>
+        <div>
+          <div class="brand-name">Monu</div>
+          <div class="brand-tag">65&quot; Cinema</div>
+        </div>
       </div>
+      <button class="rail-hide-btn" data-focus="rail" id="btn-hide-rail" title="Hide Sidebar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
     </div>
 
-    <div class="rail-item active" data-focus="rail" data-nav="home"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg></span>Home</div>
-    <div class="rail-item" data-focus="rail" data-nav="search"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>Search</div>
-    <div class="rail-item" data-focus="rail" data-nav="providers"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>Providers</div>
-    <div class="rail-item" data-focus="rail" data-nav="library"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2.5 15 9 22 9.8 16.8 14.5 18.2 21.5 12 18 5.8 21.5 7.2 14.5 2 9.8 9 9"/></svg></span>Library</div>
-    <div class="rail-item" data-focus="rail" data-nav="settings"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>Settings</div>
+    <div class="rail-nav-group">
+      <div class="rail-item active" data-focus="rail" data-nav="home"><span class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg></span>Home</div>
+      <div class="rail-item" data-focus="rail" data-nav="search"><span class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>Search</div>
+      <div class="rail-item" data-focus="rail" data-nav="providers"><span class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>Providers</div>
+      <div class="rail-item" data-focus="rail" data-nav="library"><span class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2.5 15 9 22 9.8 16.8 14.5 18.2 21.5 12 18 5.8 21.5 7.2 14.5 2 9.8 9 9"/></svg></span>Library</div>
+      <div class="rail-item" data-focus="rail" data-nav="settings"><span class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>Settings</div>
+    </div>
 
     <div class="rail-spacer"></div>
     <div class="rail-status" id="rail-status">
       <div><span class="dot ok" id="svc-dot"></span><span id="svc-text">Service Ready</span></div>
+      <div style="margin-top:4px;color:var(--text);font-weight:700;font-size:12px;" id="ui-ver-text">UI v1.8.0</div>
       <div style="margin-top:4px;color:var(--dim);" id="clock-text">--:--</div>
       <div style="margin-top:4px;color:var(--dim);font-size:10px;">R:Prov G:Srch Y:List B:Set</div>
     </div>
@@ -1101,7 +1173,7 @@ button, input {
 (function () {
   'use strict';
 
-  var APP_VERSION = '1.7.1';
+  var APP_VERSION = '1.8.0';
   var SERVICE_PORTS = [8787, 8788, 8789, 8790];
   var SERVICE_URL = 'http://127.0.0.1:8787';
   var SERVICE_INFO = null;
@@ -1121,7 +1193,8 @@ button, input {
     settings: {
       seedIndex: 0,
       playerEngine: 'auto', // auto, html5, avplay
-      proxyMode: 'auto'     // auto, proxy, direct
+      proxyMode: 'auto',    // auto, proxy, direct
+      sidebarCollapsed: false
     },
     watchlist: [],
     history: [], // { key, title, image, provider, link, time, duration, updatedAt }
@@ -1285,6 +1358,7 @@ button, input {
       state.settings.seedIndex = typeof s.seedIndex === 'number' ? s.seedIndex : 0;
       state.settings.playerEngine = s.playerEngine || 'auto';
       state.settings.proxyMode = s.proxyMode || 'auto';
+      state.settings.sidebarCollapsed = Boolean(s.sidebarCollapsed);
     }
     var wl = safeStorageGet('watchlist', null);
     if (Array.isArray(wl)) state.watchlist = wl;
@@ -1303,6 +1377,37 @@ button, input {
     r.setProperty('--accent', seed.color);
     r.setProperty('--accent-text', seed.text);
     r.setProperty('--accent-soft', seed.soft);
+    var appEl = document.getElementById('app');
+    if (appEl) appEl.classList.toggle('sidebar-collapsed', Boolean(state.settings.sidebarCollapsed));
+  }
+
+  function menuBtnHtml() {
+    return '<button class="menu-open-btn show-when-collapsed" data-focus="btn" id="btn-show-rail">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>' +
+      'Menu</button>';
+  }
+
+  function bindMenuOpenBtn() {
+    var b = document.getElementById('btn-show-rail');
+    if (b) {
+      b.onclick = function () { setSidebarCollapsed(false); };
+    }
+  }
+
+  function setSidebarCollapsed(collapsed) {
+    state.settings.sidebarCollapsed = Boolean(collapsed);
+    var appEl = document.getElementById('app');
+    if (appEl) appEl.classList.toggle('sidebar-collapsed', state.settings.sidebarCollapsed);
+    safeStorageSet('settings', state.settings);
+    if (state.settings.sidebarCollapsed) {
+      var openBtn = document.getElementById('btn-show-rail');
+      if (openBtn && openBtn.offsetParent !== null) setFocus(openBtn);
+      else ensureFocus();
+      showToast('Sidebar hidden — press Menu at top-left to reopen');
+    } else {
+      var actRail = document.querySelector('.rail-item.active') || document.querySelector('.rail-item');
+      if (actRail) setFocus(actRail);
+    }
   }
 
   function xhrJson(method, url, body, cb, customTimeout) {
@@ -1415,7 +1520,9 @@ button, input {
               SERVICE_INFO = info;
               var verMatch = info.version === APP_VERSION;
               document.getElementById('svc-dot').className = verMatch ? 'dot ok' : 'dot';
-              document.getElementById('svc-text').textContent = 'v' + (info.version || '?') + ' :' + port;
+              document.getElementById('svc-text').textContent = 'SVC v' + (info.version || '?') + (verMatch ? '' : ' (Restart Brew!)');
+              var uiTxt = document.getElementById('ui-ver-text');
+              if (uiTxt) uiTxt.textContent = 'UI v' + APP_VERSION + ' \u2022 :' + port;
               return cb();
             }
           } catch (e) {}
@@ -1541,13 +1648,50 @@ button, input {
         cur.classList.contains('hero-actions') ||
         cur.classList.contains('info-prov-row') ||
         cur.classList.contains('search-bar') ||
-        cur.classList.contains('player-controls')
+        cur.classList.contains('player-controls') ||
+        cur.classList.contains('topbar')
       )) {
         return cur;
       }
       cur = cur.parentNode;
     }
     return null;
+  }
+
+  function getMainBands() {
+    var main = document.getElementById('main');
+    if (!main) return [];
+    var bands = [];
+    var candidates = main.querySelectorAll('.topbar, .chips, .hero-actions, .section-head, .row-scroll, .search-bar, .kb-row, .grid, .set-row, .prov-card, .empty-state');
+    for (var i = 0; i < candidates.length; i++) {
+      var node = candidates[i];
+      if (node.offsetParent === null) continue;
+      // Skip nested nodes already represented by an ancestor band
+      if (node.classList.contains('section-head')) {
+        var btns = node.querySelectorAll('[data-focus]');
+        if (btns.length === 0) continue;
+      }
+      if (node.classList.contains('prov-card') || node.classList.contains('set-row')) {
+        bands.push(node);
+        continue;
+      }
+      var foc = node.querySelectorAll('[data-focus]');
+      if (foc.length > 0) bands.push(node);
+    }
+    return bands;
+  }
+
+  function getVisibleFocusIn(container) {
+    if (!container) return [];
+    if (container.getAttribute && container.getAttribute('data-focus') !== null && container.offsetParent !== null && !container.disabled) {
+      return [container];
+    }
+    var raw = container.querySelectorAll('[data-focus]');
+    var out = [];
+    for (var i = 0; i < raw.length; i++) {
+      if (raw[i].offsetParent !== null && !raw[i].disabled) out.push(raw[i]);
+    }
+    return out;
   }
 
   function moveFocus(dir) {
@@ -1559,46 +1703,106 @@ button, input {
       return;
     }
 
-    // 1) Deterministic Left/Right inside horizontal rows, chip bars, keyboard rows, hero actions, player bar!
-    if (dir === 'left' || dir === 'right') {
-      var hBox = getHorizContainer(focusedEl);
-      if (hBox) {
-        var siblings = [];
-        var raw = hBox.querySelectorAll('[data-focus]');
-        for (var s = 0; s < raw.length; s++) {
-          if (raw[s].offsetParent !== null && !raw[s].disabled) siblings.push(raw[s]);
-        }
-        var si = siblings.indexOf(focusedEl);
-        if (si !== -1) {
-          if (dir === 'right' && si + 1 < siblings.length) {
-            return setFocus(siblings[si + 1]);
-          }
-          if (dir === 'left' && si - 1 >= 0) {
-            return setFocus(siblings[si - 1]);
-          }
-          // At left edge of main-layer row/chip bar -> jump straight to active sidebar rail item!
-          if (dir === 'left' && si === 0 && activeLayer === 'main') {
-            var activeRail = document.querySelector('.rail-item.active') || document.querySelector('.rail-item');
-            if (activeRail) return setFocus(activeRail);
-          }
-          // At right edge of a horizontal row/chip bar/player bar -> stay put cleanly instead of jumping randomly
-          if (dir === 'right' && si === siblings.length - 1 && (hBox.classList.contains('row-scroll') || hBox.classList.contains('chips') || hBox.classList.contains('player-controls'))) {
-            return;
-          }
-        }
-      }
-      // Pressing Right from sidebar rail -> jump smoothly into the main content area!
-      if (dir === 'right' && activeLayer === 'main' && focusedEl.classList.contains('rail-item')) {
+    // 0) Strict Up/Down inside the sidebar rail itself!
+    var railEl = document.getElementById('rail');
+    if (activeLayer === 'main' && railEl && railEl.offsetParent !== null && railEl.contains(focusedEl)) {
+      var railItems = getVisibleFocusIn(railEl);
+      var ri = railItems.indexOf(focusedEl);
+      if (dir === 'down' && ri !== -1 && ri + 1 < railItems.length) return setFocus(railItems[ri + 1]);
+      if (dir === 'up' && ri > 0) return setFocus(railItems[ri - 1]);
+      if (dir === 'right') {
         var mem = focusMemory[state.screen];
-        if (mem && document.getElementById('main').contains(mem) && mem.offsetParent !== null && !mem.classList.contains('rail-item')) {
+        if (mem && document.getElementById('main').contains(mem) && mem.offsetParent !== null) {
           return setFocus(mem);
         }
         var firstMain = document.querySelector('#main [data-focus]');
         if (firstMain) return setFocus(firstMain);
       }
+      return;
     }
 
-    // 2) Smart overlap-aware geometric navigation for Up/Down and cross-container moves
+    // 1) Deterministic Left/Right inside horizontal rows, chips, topbars, hero actions, provider pills, keyboard, player!
+    if (dir === 'left' || dir === 'right') {
+      var hBox = getHorizContainer(focusedEl);
+      if (hBox) {
+        var siblings = getVisibleFocusIn(hBox);
+        var si = siblings.indexOf(focusedEl);
+        if (si !== -1) {
+          if (dir === 'right' && si + 1 < siblings.length) return setFocus(siblings[si + 1]);
+          if (dir === 'left' && si - 1 >= 0) return setFocus(siblings[si - 1]);
+          // Left edge inside main -> jump cleanly to active sidebar item (or Menu open button if collapsed!)
+          if (dir === 'left' && si === 0 && activeLayer === 'main') {
+            if (state.settings.sidebarCollapsed) {
+              var openBtn = document.getElementById('btn-show-rail');
+              if (openBtn && openBtn.offsetParent !== null && openBtn !== focusedEl) return setFocus(openBtn);
+            } else {
+              var activeRail = document.querySelector('.rail-item.active') || document.querySelector('.rail-item');
+              if (activeRail) return setFocus(activeRail);
+            }
+          }
+          // Stay put cleanly at edges instead of teleporting across the screen!
+          if (hBox.classList.contains('row-scroll') || hBox.classList.contains('chips') || hBox.classList.contains('player-controls') || hBox.classList.contains('topbar') || hBox.classList.contains('hero-actions') || hBox.classList.contains('info-prov-row')) {
+            return;
+          }
+        }
+      }
+    }
+
+    // 2) Strict Band-to-Band Up/Down inside #main (never skips rows or teleports diagonally to See All!)
+    if ((dir === 'up' || dir === 'down') && activeLayer === 'main' && document.getElementById('main').contains(focusedEl)) {
+      var curRect = focusedEl.getBoundingClientRect();
+      var curCx = curRect.left + curRect.width / 2;
+      var curBand = null;
+      var curParent = focusedEl;
+      while (curParent && curParent.id !== 'main') {
+        if (curParent.classList && (
+          curParent.classList.contains('row-scroll') ||
+          curParent.classList.contains('chips') ||
+          curParent.classList.contains('hero-actions') ||
+          curParent.classList.contains('topbar') ||
+          curParent.classList.contains('section-head') ||
+          curParent.classList.contains('search-bar') ||
+          curParent.classList.contains('kb-row')
+        )) {
+          curBand = curParent;
+          break;
+        }
+        curParent = curParent.parentNode;
+      }
+
+      if (curBand) {
+        var bands = getMainBands();
+        // Filter out .grid/.empty-state if we're moving between ordered row/chip/hero bands cleanly
+        var ordBands = [];
+        for (var bi = 0; bi < bands.length; bi++) {
+          if (bands[bi].classList.contains('grid') || bands[bi].classList.contains('prov-card') || bands[bi].classList.contains('set-row')) continue;
+          // Skip section-head if its only button is "See All" while moving between poster rows (user can still press Right/click if needed, or jump via geometric fallback)
+          if (bands[bi].classList.contains('section-head') && curBand.classList.contains('row-scroll')) continue;
+          ordBands.push(bands[bi]);
+        }
+        var bIdx = ordBands.indexOf(curBand);
+        if (bIdx !== -1) {
+          var tIdx = dir === 'down' ? (bIdx + 1) : (bIdx - 1);
+          if (tIdx >= 0 && tIdx < ordBands.length) {
+            var targetItems = getVisibleFocusIn(ordBands[tIdx]);
+            if (targetItems.length > 0) {
+              var bestInBand = targetItems[0];
+              var bestDx = Infinity;
+              for (var ti = 0; ti < targetItems.length; ti++) {
+                var tr = targetItems[ti].getBoundingClientRect();
+                var dxB = Math.abs((tr.left + tr.width / 2) - curCx);
+                if (dxB < bestDx) { bestDx = dxB; bestInBand = targetItems[ti]; }
+              }
+              return setFocus(bestInBand);
+            }
+          } else {
+            return; // At top or bottom band — stay put cleanly!
+          }
+        }
+      }
+    }
+
+    // 3) Smart overlap-aware geometric fallback (grids, Details, Player, Modals)
     var cur = focusedEl.getBoundingClientRect();
     var cx = cur.left + cur.width / 2;
     var cy = cur.top + cur.height / 2;
@@ -1621,7 +1825,6 @@ button, input {
 
       var primary = (dir === 'left' || dir === 'right') ? Math.abs(dx) : Math.abs(dy);
       var secondary = (dir === 'left' || dir === 'right') ? Math.abs(dy) : Math.abs(dx);
-      // Strongly prefer elements that overlap on the perpendicular axis so Up/Down stay in column
       var overlapBonus = 1;
       if (dir === 'up' || dir === 'down') {
         var ovX = Math.min(cur.right, r.right) - Math.max(cur.left, r.left);
@@ -1852,40 +2055,55 @@ button, input {
       var trending = merged.slice().sort(function (a, b) {
         return (b.sources.length - a.sources.length);
       });
-      var movies = [];
-      var series = [];
-      for (var m = 0; m < merged.length; m++) {
-        if (merged[m].isSeries) series.push(merged[m]);
-        else movies.push(merged[m]);
+      // STRICT ZERO-REPEAT across Home rows: Trending shows top 18; Movies & Series show unique remaining titles!
+      var trendSlice = trending.slice(0, 18);
+      var usedInTrend = {};
+      for (var u = 0; u < trendSlice.length; u++) {
+        usedInTrend[trendSlice[u].dedupeKey] = 1;
       }
+      var moviesAll = [];
+      var moviesRest = [];
+      var seriesAll = [];
+      var seriesRest = [];
+      for (var m = 0; m < merged.length; m++) {
+        if (merged[m].isSeries) {
+          seriesAll.push(merged[m]);
+          if (!usedInTrend[merged[m].dedupeKey]) seriesRest.push(merged[m]);
+        } else {
+          moviesAll.push(merged[m]);
+          if (!usedInTrend[merged[m].dedupeKey]) moviesRest.push(merged[m]);
+        }
+      }
+      var moviesFinal = moviesRest.length > 0 ? moviesRest : moviesAll;
+      var seriesFinal = seriesRest.length > 0 ? seriesRest : seriesAll;
 
-      if (trending.length > 0) {
+      if (trendSlice.length > 0) {
         sections.push({
           title: 'Trending & Latest (' + trending.length + ' unique)',
           rawTitle: 'Trending & Latest',
           filter: '',
-          provider: trending[0].provider,
-          posts: trending.slice(0, 18),
+          provider: trendSlice[0].provider,
+          posts: trendSlice,
           isMerged: true
         });
       }
-      if (movies.length > 0) {
+      if (moviesFinal.length > 0) {
         sections.push({
           title: 'Movies',
           rawTitle: 'Movies',
           filter: '',
-          provider: movies[0].provider,
-          posts: movies.slice(0, 18),
+          provider: moviesFinal[0].provider,
+          posts: moviesFinal.slice(0, 18),
           isMerged: true
         });
       }
-      if (series.length > 0) {
+      if (seriesFinal.length > 0) {
         sections.push({
           title: 'Web Series & Shows',
           rawTitle: 'Web Series & Shows',
           filter: '',
-          provider: series[0].provider,
-          posts: series.slice(0, 18),
+          provider: seriesFinal[0].provider,
+          posts: seriesFinal.slice(0, 18),
           isMerged: true
         });
       }
@@ -1999,7 +2217,15 @@ button, input {
               if (!entry.rows[idx]) entry.rows[idx] = [];
               finishOne(true, pErr.message || String(pErr));
             } else {
-              entry.rows[idx] = Array.isArray(posts) ? posts : [];
+              var normalized = [];
+              if (Array.isArray(posts)) normalized = posts;
+              else if (posts && typeof posts === 'object') {
+                normalized = Array.isArray(posts.posts) ? posts.posts
+                  : (Array.isArray(posts.data) ? posts.data
+                  : (Array.isArray(posts.items) ? posts.items
+                  : (Array.isArray(posts.results) ? posts.results : [])));
+              }
+              entry.rows[idx] = normalized;
               finishOne(false, '');
             }
           }, 12000);
@@ -2074,16 +2300,20 @@ button, input {
     homeData.scope = state.homeScope;
     homeData.error = '';
     var needFetch = [];
+    var staleOrEmptyCount = 0;
     for (var i = 0; i < targets.length; i++) {
       var pk = provKey(targets[i]);
       var c = providerCache[pk];
-      var staleOrPartial = !c || (Date.now() - c.time) >= CACHE_TTL_MS || c.catalog.length === 0 || (state.homeScope !== 'all' && !c.fullLoaded);
+      var hasAnyRows = c && c.rows && Object.keys(c.rows).some(function (k) { return c.rows[k] && c.rows[k].length > 0; });
+      var staleOrPartial = !c || (Date.now() - c.time) >= CACHE_TTL_MS || c.catalog.length === 0 || (state.homeScope !== 'all' && (!c.fullLoaded || !hasAnyRows));
       if (force || staleOrPartial) {
         needFetch.push(targets[i]);
+        if (state.homeScope !== 'all' && c && !hasAnyRows) staleOrEmptyCount++;
       } else if (state.homeScope === pk && c && c.error) {
         homeData.error = c.error;
       }
     }
+    var effectiveForce = force || (state.homeScope !== 'all' && staleOrEmptyCount > 0);
 
     var loadSession = (homeData._session || 0) + 1;
     homeData._session = loadSession;
@@ -2102,15 +2332,21 @@ button, input {
 
     var renderTimer = null;
     var hasRenderedOnce = homeData.sections.length > 0;
-    var dirtyWhileScrolling = false;
+    var showNewPill = function (label) {
+      var b = document.getElementById('btn-home-new');
+      if (b) {
+        b.textContent = label || 'New Titles Ready \u2022 Refresh';
+        b.classList.remove('hidden');
+      }
+    };
     var scheduleRender = function (immediate) {
       if (renderTimer) { clearTimeout(renderTimer); renderTimer = null; }
       if (homeData._session !== loadSession) return;
       var mainEl = document.getElementById('main');
-      var userActive = (Date.now() - lastUserNavAt) < 1600;
-      var userScrolledDown = mainEl && mainEl.scrollTop > 120;
+      var userScrolledDown = mainEl && mainEl.scrollTop > 40;
+      var userActive = (Date.now() - lastUserNavAt) < 2200;
 
-      // First paint: show titles immediately once the first provider finishes!
+      // 1) First paint only: display cards immediately once the first provider responds!
       if (immediate && !hasRenderedOnce) {
         hasRenderedOnce = true;
         rebuildHomeFromCache();
@@ -2118,31 +2354,26 @@ button, input {
         return;
       }
 
-      // While user is actively scrolling or browsing down the page, NEVER rip out the DOM underneath them!
-      // Only update the small footer status text in-place; wait until idle (or all done & user paused).
-      if (homeData.loading && userScrolledDown) {
-        dirtyWhileScrolling = true;
+      // 2) HARD GUARANTEE: NEVER wipe DOM while user is scrolled down or actively pressing D-pad!
+      if (hasRenderedOnce && (userScrolledDown || (homeData.loading && userActive))) {
         var stEl = document.getElementById('home-sync-note');
-        if (stEl) stEl.textContent = 'Syncing remaining providers (' + homeData.pending + ' left)...';
+        if (homeData.loading) {
+          if (stEl) stEl.textContent = 'Syncing remaining providers (' + homeData.pending + ' left)...';
+        } else {
+          if (stEl) stEl.textContent = 'All providers loaded \u2014 press Refresh at top to update list.';
+          showNewPill('All Loaded \u2022 Update');
+        }
         return;
       }
 
-      var waitMs = (userActive || dirtyWhileScrolling) ? 1600 : (homeData.pending <= 0 ? 120 : 700);
+      var waitMs = homeData.pending <= 0 ? 150 : 900;
       renderTimer = setTimeout(function () {
         renderTimer = null;
         if (homeData._session !== loadSession) return;
-        // Re-check if user started navigating right before timer fired
-        if ((Date.now() - lastUserNavAt) < 1200 && hasRenderedOnce) {
-          scheduleRender(false);
+        if (hasRenderedOnce && ((mainEl && mainEl.scrollTop > 40) || (Date.now() - lastUserNavAt) < 2200)) {
+          if (homeData.pending <= 0) showNewPill('All Loaded \u2022 Update');
           return;
         }
-        // Only perform background re-render while still loading if user is near the top
-        if (homeData.loading && hasRenderedOnce && mainEl && mainEl.scrollTop > 120) {
-          var stEl2 = document.getElementById('home-sync-note');
-          if (stEl2) stEl2.textContent = 'Syncing remaining providers (' + homeData.pending + ' left)...';
-          return;
-        }
-        dirtyWhileScrolling = false;
         hasRenderedOnce = true;
         rebuildHomeFromCache();
         if (state.screen === 'home') renderHome(true);
@@ -2158,7 +2389,7 @@ button, input {
         (function (prov) {
           activeWorkers++;
           var finished = false;
-          loadProviderIntoCache(prov, force, loadSession, function (stillMore) {
+          loadProviderIntoCache(prov, effectiveForce, loadSession, function (stillMore) {
             if (homeData._session !== loadSession) return;
             if (!stillMore && !finished) {
               finished = true;
@@ -2207,8 +2438,9 @@ button, input {
 
     var html = '' +
       '<div class="topbar">' +
-      '  <div class="page-title">Monu \u2022 Latest Movies & Series</div>' +
+      '  <div class="topbar-left">' + menuBtnHtml() + '<div class="page-title">Monu</div></div>' +
       '  <div class="top-meta">' +
+      '    <button class="btn btn-sm btn-primary hidden" data-focus="btn" id="btn-home-new">All Loaded \u2022 Update</button>' +
       '    <button class="btn btn-sm" data-focus="btn" id="btn-home-refresh">&#8635; Refresh</button>' +
       '    <div class="pill">Showing: <strong>' + escHtml(activeLabel) + '</strong></div>' +
       '  </div>' +
@@ -2383,6 +2615,9 @@ button, input {
   }
 
   function bindHomeStatic() {
+    bindMenuOpenBtn();
+    var nb = document.getElementById('btn-home-new');
+    if (nb) nb.onclick = function () { rebuildHomeFromCache(); renderHome(false); };
     var rf = document.getElementById('btn-home-refresh');
     if (rf) rf.onclick = function () { showToast('Refreshing all feeds...'); loadHomeData(true); };
     var retry = document.getElementById('btn-home-retry');
@@ -2494,7 +2729,7 @@ button, input {
   function renderGenre() {
     var main = document.getElementById('main');
     var html = '<div class="topbar">' +
-      '  <div class="page-title">' + escHtml(state.genreTitle) + '</div>' +
+      '  <div class="topbar-left">' + menuBtnHtml() + '<div class="page-title">' + escHtml(state.genreTitle) + '</div></div>' +
       '  <button class="btn btn-sm" data-focus="btn" id="btn-genre-back">&#8592; Home</button>' +
       '</div>';
     if (state.genrePosts.length === 0) {
@@ -2509,6 +2744,7 @@ button, input {
         '</div>';
     }
     main.innerHTML = html;
+    bindMenuOpenBtn();
     var bb = document.getElementById('btn-genre-back');
     if (bb) bb.onclick = function () { navigate('home'); };
     var lm = document.getElementById('btn-load-more');
@@ -2536,7 +2772,7 @@ button, input {
   function renderSearch() {
     var main = document.getElementById('main');
     var html = '<div class="topbar">' +
-      '  <div class="page-title">Search</div>' +
+      '  <div class="topbar-left">' + menuBtnHtml() + '<div class="page-title">Search</div></div>' +
       '  <div class="top-meta">' +
       '    <button class="chip ' + (!state.searchAll ? 'active' : '') + '" data-focus="chip" id="srch-active">' + escHtml(state.activeProvider.display_name) + '</button>' +
       '    <button class="chip ' + (state.searchAll ? 'active' : '') + '" data-focus="chip" id="srch-all">All Providers</button>' +
@@ -2573,6 +2809,7 @@ button, input {
     }
 
     main.innerHTML = html;
+    bindMenuOpenBtn();
 
     var inp = document.getElementById('srch-input');
     inp.oninput = function () { state.searchQuery = inp.value; };
@@ -2650,7 +2887,7 @@ button, input {
     var main = document.getElementById('main');
     var all = getAllProviders();
     var html = '<div class="topbar">' +
-      '  <div class="page-title">Providers & Extensions</div>' +
+      '  <div class="topbar-left">' + menuBtnHtml() + '<div class="page-title">Providers & Extensions</div></div>' +
       '  <div class="pill">Installed: <strong>' + all.length + '</strong></div>' +
       '</div>' +
       '<div class="prov-wrap">';
@@ -2725,6 +2962,7 @@ button, input {
 
     html += '</div>';
     main.innerHTML = html;
+    bindMenuOpenBtn();
 
     var cards = document.querySelectorAll('[data-pidx]');
     for (var c = 0; c < cards.length; c++) {
@@ -2851,11 +3089,12 @@ button, input {
   // =========================================================================
   function renderLibrary() {
     var main = document.getElementById('main');
-    var html = '<div class="topbar"><div class="page-title">Library</div></div>';
+    var html = '<div class="topbar"><div class="topbar-left">' + menuBtnHtml() + '<div class="page-title">Library</div></div></div>';
 
     if (state.history.length === 0 && state.watchlist.length === 0) {
       html += '<div class="empty-state">Your library is empty. Play a movie or add titles to your Watchlist from any Details screen.</div>';
       main.innerHTML = html;
+      bindMenuOpenBtn();
       ensureFocus();
       return;
     }
@@ -2880,6 +3119,7 @@ button, input {
     }
 
     main.innerHTML = html;
+    bindMenuOpenBtn();
     var hs = document.querySelectorAll('[data-lib-h]');
     for (var a = 0; a < hs.length; a++) {
       hs[a].onclick = function () {
@@ -2916,7 +3156,7 @@ button, input {
       : 'Disconnected';
 
     main.innerHTML = '' +
-      '<div class="topbar"><div class="page-title">Settings</div></div>' +
+      '<div class="topbar"><div class="topbar-left">' + menuBtnHtml() + '<div class="page-title">Settings</div></div></div>' +
       '<div class="set-wrap">' +
       '  <div class="set-row" data-focus="set" id="set-theme">' +
       '    <div><div class="set-label">Accent Theme (Vega Seed)</div><div class="swatch-row">' + swatches + '</div></div>' +
@@ -2952,7 +3192,7 @@ button, input {
       '  <div class="panel">' +
       '    <div class="panel-title">About & Credits</div>' +
       '    <div class="panel-desc" style="margin-bottom:0;">' +
-      '      <strong>Monu for TizenBrew</strong> v1.7.1<br/>' +
+      '      <strong>Monu for TizenBrew</strong> v1.8.0<br/>' +
       '      Unofficial modification of Vega.<br/>' +
       '      Based on Vega, developed by Vega Org and its contributors.<br/>' +
       '      Original project: https://github.com/vega-org/vega-app<br/>' +
@@ -2961,6 +3201,7 @@ button, input {
       '  </div>' +
       '</div>';
 
+    bindMenuOpenBtn();
     document.getElementById('set-theme').onclick = function () {
       state.settings.seedIndex = (state.settings.seedIndex + 1) % SEEDS.length;
       applyTheme();
@@ -4193,8 +4434,17 @@ button, input {
     }
   }
 
+  var lastArrowKeyAt = 0;
   function handleKeyDown(e) {
     var code = e.keyCode;
+    // Throttle runaway remote key-repeat bursts on Samsung TVs so focus moves smoothly 1 step at a time
+    if (e.repeat && (code === 37 || code === 38 || code === 39 || code === 40)) {
+      var nowRepeat = Date.now();
+      if (nowRepeat - lastArrowKeyAt < 110) { e.preventDefault(); return; }
+      lastArrowKeyAt = nowRepeat;
+    } else if (code === 37 || code === 38 || code === 39 || code === 40) {
+      lastArrowKeyAt = Date.now();
+    }
     var activeEl = document.activeElement;
     var isInputFocused = Boolean(activeEl && activeEl.tagName === 'INPUT');
 
@@ -4344,17 +4594,28 @@ button, input {
     return 0;
   }
 
-  function swapToOtaHtml(html, version) {
-    if (!html || html.indexOf('</html>') === -1 || window.__MONU_OTA_BOOTED__) return false;
-    window.__MONU_OTA_BOOTED__ = true;
+  function isRunningFromOtaUrl() {
     try {
-      window.localStorage.setItem('monu_ota_html', html);
-      window.localStorage.setItem('monu_ota_ver', String(version || ''));
+      return window.location && window.location.pathname && window.location.pathname.indexOf('/ota/app') !== -1;
+    } catch (e) { return false; }
+  }
+
+  function swapToOtaHtml(html, version) {
+    // CLEAN FULL-PAGE NAVIGATION (zero document.write() bugs, zero duplicate keydown listeners!)
+    try {
+      window.localStorage.removeItem('monu_ota_html');
+      window.localStorage.removeItem('monu_ota_ver');
     } catch (e) {}
-    document.open();
-    document.write(html);
-    document.close();
-    return true;
+    if (SERVICE_URL) {
+      var nextUrl = SERVICE_URL + '/ota/app?v=' + encodeURIComponent(version || '') + '&t=' + Date.now();
+      if (window.location && window.location.replace) {
+        window.location.replace(nextUrl);
+      } else {
+        window.location.href = nextUrl;
+      }
+      return true;
+    }
+    return false;
   }
 
   function showUpdatePopup(info) {
@@ -4419,12 +4680,16 @@ button, input {
     setInterval(updateClock, 30000);
     wirePlayerEvents();
 
-    // Rail clicks
+    // Rail clicks & Hide Sidebar button
     var rails = document.querySelectorAll('.rail-item');
     for (var i = 0; i < rails.length; i++) {
       rails[i].onclick = function () {
         navigate(this.getAttribute('data-nav'));
       };
+    }
+    var hideRailBtn = document.getElementById('btn-hide-rail');
+    if (hideRailBtn) {
+      hideRailBtn.onclick = function () { setSidebarCollapsed(true); };
     }
 
     document.addEventListener('keydown', handleKeyDown, true);
@@ -4440,25 +4705,31 @@ button, input {
     }, true);
 
     discoverService(function () {
-      // 1) Instant OTA boot check: if a newer version was already installed in-app, swap immediately!
+      // Clear any stale legacy document.write OTA cache from localStorage (v1.5-v1.7)
+      try {
+        window.localStorage.removeItem('monu_ota_html');
+        window.localStorage.removeItem('monu_ota_ver');
+      } catch (e) {}
+
+      // 1) Clean OTA boot check: redirect to local service /ota/app ONLY if a strictly newer OTA version is stored
       xhrJson('GET', SERVICE_URL + '/api/ota/ui', null, function (otaErr, otaRes) {
-        if (!otaErr && otaRes && otaRes.ota && otaRes.ota.html && otaRes.ota.version &&
-            compareVer(otaRes.ota.version, APP_VERSION) > 0 && !window.__MONU_OTA_BOOTED__) {
+        if (!otaErr && otaRes && otaRes.ota && otaRes.ota.version &&
+            compareVer(otaRes.ota.version, APP_VERSION) > 0 && !isRunningFromOtaUrl()) {
           swapToOtaHtml(otaRes.ota.html, otaRes.ota.version);
           return;
         }
-        try {
-          var lsVer = window.localStorage.getItem('monu_ota_ver') || '';
-          var lsHtml = window.localStorage.getItem('monu_ota_html') || '';
-          if (lsHtml && lsVer && compareVer(lsVer, APP_VERSION) > 0 && !window.__MONU_OTA_BOOTED__) {
-            swapToOtaHtml(lsHtml, lsVer);
-            return;
-          }
-        } catch (e) {}
 
-        // 2) Sync saved history, watchlist & saved sources from backend store if localStorage is empty
+        // 2) Sync saved settings, history, watchlist & saved sources from backend store
         xhrJson('GET', SERVICE_URL + '/api/storage', null, function (err, res) {
           if (!err && res && res.kv) {
+            if (res.kv.settings && typeof res.kv.settings === 'object') {
+              state.settings.seedIndex = typeof res.kv.settings.seedIndex === 'number' ? res.kv.settings.seedIndex : state.settings.seedIndex;
+              state.settings.playerEngine = res.kv.settings.playerEngine || state.settings.playerEngine;
+              state.settings.proxyMode = res.kv.settings.proxyMode || state.settings.proxyMode;
+              state.settings.sidebarCollapsed = Boolean(res.kv.settings.sidebarCollapsed);
+              applyTheme();
+            }
+            if (res.kv.activeProvider && res.kv.activeProvider.value) state.activeProvider = res.kv.activeProvider;
             if (state.history.length === 0 && Array.isArray(res.kv.history)) state.history = res.kv.history;
             if (state.watchlist.length === 0 && Array.isArray(res.kv.watchlist)) state.watchlist = res.kv.watchlist;
             if (state.savedSources.length === 0 && Array.isArray(res.kv.savedSources)) state.savedSources = res.kv.savedSources;
@@ -4468,8 +4739,8 @@ button, input {
             document.getElementById('app').classList.remove('hidden');
             navigate('home');
             loadHomeData(true);
-            // 3) Quietly check GitHub for newer releases 2s after Home appears
-            setTimeout(function () { checkForAppUpdate(true); }, 2000);
+            // 3) Quietly check GitHub for newer releases 2.5s after Home appears
+            setTimeout(function () { checkForAppUpdate(true); }, 2500);
           });
         });
       }, 6000);
