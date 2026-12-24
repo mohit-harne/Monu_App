@@ -33,7 +33,7 @@
     return;
   }
 
-  var SERVICE_VERSION = '1.7.0';
+  var SERVICE_VERSION = '1.7.1';
   var MONU_REPO = 'mohit-harne/Monu_App';
   var DEFAULT_PORTS = [8787, 8788, 8789, 8790];
   var activePort = 8787;
