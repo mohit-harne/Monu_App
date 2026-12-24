@@ -1159,6 +1159,7 @@ button, input {
   var activeLayer = 'main'; // main, info, player, modal
   var focusedEl = null;
   var focusMemory = {};
+  var lastUserNavAt = 0;
   var toastTimer = null;
 
   // Player state
@@ -1488,7 +1489,7 @@ button, input {
     if (Math.abs((el[prop] || 0) - dest) >= 2) el[prop] = dest;
   }
 
-  function setFocus(el) {
+  function setFocus(el, skipScroll) {
     if (!el) return;
     // Always blur any active <input> when moving focus to a non-input element on TV!
     if (document.activeElement && document.activeElement.tagName === 'INPUT' && document.activeElement !== el) {
@@ -1498,6 +1499,7 @@ button, input {
     focusedEl = el;
     el.classList.add('focused');
     if (activeLayer === 'main') focusMemory[state.screen] = el;
+    if (skipScroll) return;
     try {
       var rect = el.getBoundingClientRect();
       var main = document.getElementById('main');
@@ -1552,6 +1554,7 @@ button, input {
   }
 
   function moveFocus(dir) {
+    lastUserNavAt = Date.now();
     var list = getFocusables();
     if (list.length === 0) return;
     if (!focusedEl || list.indexOf(focusedEl) === -1) {
@@ -2102,23 +2105,51 @@ button, input {
 
     var renderTimer = null;
     var hasRenderedOnce = homeData.sections.length > 0;
+    var dirtyWhileScrolling = false;
     var scheduleRender = function (immediate) {
+      if (renderTimer) { clearTimeout(renderTimer); renderTimer = null; }
+      if (homeData._session !== loadSession) return;
+      var mainEl = document.getElementById('main');
+      var userActive = (Date.now() - lastUserNavAt) < 1600;
+      var userScrolledDown = mainEl && mainEl.scrollTop > 120;
+
+      // First paint: show titles immediately once the first provider finishes!
       if (immediate && !hasRenderedOnce) {
         hasRenderedOnce = true;
-        if (renderTimer) { clearTimeout(renderTimer); renderTimer = null; }
-        if (homeData._session !== loadSession) return;
         rebuildHomeFromCache();
         if (state.screen === 'home') renderHome(true);
         return;
       }
-      if (renderTimer) return;
+
+      // While user is actively scrolling or browsing down the page, NEVER rip out the DOM underneath them!
+      // Only update the small footer status text in-place; wait until idle (or all done & user paused).
+      if (homeData.loading && userScrolledDown) {
+        dirtyWhileScrolling = true;
+        var stEl = document.getElementById('home-sync-note');
+        if (stEl) stEl.textContent = 'Syncing remaining providers (' + homeData.pending + ' left)...';
+        return;
+      }
+
+      var waitMs = (userActive || dirtyWhileScrolling) ? 1600 : (homeData.pending <= 0 ? 120 : 700);
       renderTimer = setTimeout(function () {
         renderTimer = null;
         if (homeData._session !== loadSession) return;
+        // Re-check if user started navigating right before timer fired
+        if ((Date.now() - lastUserNavAt) < 1200 && hasRenderedOnce) {
+          scheduleRender(false);
+          return;
+        }
+        // Only perform background re-render while still loading if user is near the top
+        if (homeData.loading && hasRenderedOnce && mainEl && mainEl.scrollTop > 120) {
+          var stEl2 = document.getElementById('home-sync-note');
+          if (stEl2) stEl2.textContent = 'Syncing remaining providers (' + homeData.pending + ' left)...';
+          return;
+        }
+        dirtyWhileScrolling = false;
         hasRenderedOnce = true;
         rebuildHomeFromCache();
         if (state.screen === 'home') renderHome(true);
-      }, 450);
+      }, waitMs);
     };
 
     var queueIdx = 0;
@@ -2153,8 +2184,20 @@ button, input {
   function renderHome(preserveScroll) {
     var main = document.getElementById('main');
     var prevScrollTop = preserveScroll ? main.scrollTop : 0;
+    var prevRowScrolls = {};
+    if (preserveScroll) {
+      var oldRows = main.querySelectorAll('.row-scroll[data-row-id]');
+      for (var ori = 0; ori < oldRows.length; ori++) {
+        prevRowScrolls[oldRows[ori].getAttribute('data-row-id')] = oldRows[ori].scrollLeft || 0;
+      }
+    }
+    var prevFocusNav = focusedEl && focusedEl.getAttribute ? focusedEl.getAttribute('data-nav') : null;
     var prevFocusPscope = focusedEl && focusedEl.getAttribute ? focusedEl.getAttribute('data-pscope') : null;
-    var prevCardKey = focusedEl && focusedEl.getAttribute ? focusedEl.getAttribute('data-card-key') : null;
+    var prevFocusGenre = focusedEl && focusedEl.getAttribute ? focusedEl.getAttribute('data-gidx') : null;
+    var prevFocusMore = focusedEl && focusedEl.getAttribute ? focusedEl.getAttribute('data-more-idx') : null;
+    var prevRowCardKey = focusedEl && focusedEl.getAttribute ? focusedEl.getAttribute('data-rcard-key') : null;
+    var prevRowId = focusedEl && focusedEl.getAttribute ? focusedEl.getAttribute('data-row-id') : null;
+    var prevPidx = focusedEl && focusedEl.getAttribute ? focusedEl.getAttribute('data-pidx') : null;
     var prevHeroId = focusedEl && focusedEl.id ? focusedEl.id : null;
 
     var all = getAllProviders().filter(function (p) { return !p.disabled; });
@@ -2222,7 +2265,7 @@ button, input {
 
     // Continue Watching Row
     if (state.history.length > 0) {
-      html += '<div class="section"><div class="section-head"><div class="section-title">Continue Watching</div></div><div class="row-scroll">';
+      html += '<div class="section"><div class="section-head"><div class="section-title">Continue Watching</div></div><div class="row-scroll" data-row-id="cw">';
       for (var cw = 0; cw < Math.min(state.history.length, 14); cw++) {
         var hItem = state.history[cw];
         var pct = hItem.duration > 0 ? (hItem.time / hItem.duration) * 100 : 0;
@@ -2231,7 +2274,7 @@ button, input {
           title: hItem.title + (hItem.epTitle ? (' \u2022 ' + hItem.epTitle) : ''),
           image: hItem.image,
           tag: resumeTag
-        }, hItem.provider, 'data-hist-idx="' + cw + '" data-card-key="hist:' + cw + '"', pct);
+        }, hItem.provider, 'data-hist-idx="' + cw + '" data-row-id="cw" data-rcard-key="cw::' + cw + '"', pct);
       }
       html += '</div></div>';
     }
@@ -2240,15 +2283,16 @@ button, input {
       var sec = homeData.sections[s];
       var posts = sec.posts || [];
       if (posts.length === 0) continue;
+      var rowId = escHtml(sec.rawTitle || ('sec-' + s));
       html += '<div class="section">' +
         '<div class="section-head">' +
         '  <div class="section-title">' + escHtml(sec.title) + '</div>' +
         (sec.filter ? ('  <button class="btn btn-sm" data-focus="btn" data-more-idx="' + s + '">See All</button>') : '') +
         '</div>' +
-        '<div class="row-scroll">';
+        '<div class="row-scroll" data-row-id="' + rowId + '">';
       for (var pIdx = 0; pIdx < posts.length; pIdx++) {
-        var cKey = escHtml(posts[pIdx].dedupeKey || (s + ':' + pIdx));
-        html += makeCardHtml(posts[pIdx], sec.provider, 'data-sec="' + s + '" data-pidx="' + pIdx + '" data-card-key="' + cKey + '"', 0);
+        var cKey = escHtml((sec.rawTitle || s) + '::' + (posts[pIdx].dedupeKey || pIdx));
+        html += makeCardHtml(posts[pIdx], sec.provider, 'data-sec="' + s + '" data-pidx="' + pIdx + '" data-row-id="' + rowId + '" data-rcard-key="' + cKey + '"', 0);
       }
       html += '</div></div>';
     }
@@ -2271,30 +2315,74 @@ button, input {
           '</div>';
       }
     } else if (homeData.loading && homeData.sections.length > 0) {
-      html += '<div style="text-align:center;color:var(--muted);padding:14px 0;font-size:15px;">Syncing remaining providers...</div>';
+      html += '<div id="home-sync-note" style="text-align:center;color:var(--muted);padding:14px 0;font-size:15px;">Syncing remaining providers (' + homeData.pending + ' left)...</div>';
     }
 
     main.innerHTML = html;
-    if (preserveScroll) main.scrollTop = prevScrollTop;
+    if (preserveScroll) {
+      main.scrollTop = prevScrollTop;
+      var newRows = main.querySelectorAll('.row-scroll[data-row-id]');
+      for (var nri = 0; nri < newRows.length; nri++) {
+        var rId = newRows[nri].getAttribute('data-row-id');
+        if (prevRowScrolls[rId] !== undefined) newRows[nri].scrollLeft = prevRowScrolls[rId];
+      }
+    }
     bindHomeStatic();
 
-    // Restore exact focus cleanly after background re-render!
+    // Restore EXACT focus (row-scoped card, genre chip, See All, rail item, hero, or provider chip) without scrolling to top!
     var restoreEl = null;
-    if (prevFocusPscope) {
+    if (prevFocusNav) {
+      var navEls = document.querySelectorAll('.rail-item[data-nav]');
+      for (var rn = 0; rn < navEls.length; rn++) {
+        if (navEls[rn].getAttribute('data-nav') === prevFocusNav) { restoreEl = navEls[rn]; break; }
+      }
+    } else if (prevFocusPscope) {
       var chips = document.querySelectorAll('[data-pscope]');
       for (var rc = 0; rc < chips.length; rc++) {
         if (chips[rc].getAttribute('data-pscope') === prevFocusPscope) { restoreEl = chips[rc]; break; }
       }
-    } else if (prevCardKey) {
-      var cards = document.querySelectorAll('[data-card-key]');
+    } else if (prevRowCardKey) {
+      // 1) Exact match inside the SAME row
+      var cards = document.querySelectorAll('[data-rcard-key]');
       for (var rk = 0; rk < cards.length; rk++) {
-        if (cards[rk].getAttribute('data-card-key') === prevCardKey) { restoreEl = cards[rk]; break; }
+        if (cards[rk].getAttribute('data-rcard-key') === prevRowCardKey) { restoreEl = cards[rk]; break; }
       }
+      // 2) Fallback: same row + same horizontal slot index (prevents jumping to top when Trending re-sorts!)
+      if (!restoreEl && prevRowId && prevPidx !== null) {
+        var rowCards = document.querySelectorAll('.row-scroll[data-row-id="' + prevRowId.replace(/"/g, '') + '"] .poster-card');
+        if (rowCards.length > 0) {
+          var pNum = Math.min(rowCards.length - 1, Math.max(0, parseInt(prevPidx, 10) || 0));
+          restoreEl = rowCards[pNum];
+        }
+      }
+    } else if (prevFocusGenre !== null) {
+      var gEls = document.querySelectorAll('[data-gidx="' + prevFocusGenre + '"]');
+      if (gEls.length > 0) restoreEl = gEls[0];
+    } else if (prevFocusMore !== null) {
+      var mEls = document.querySelectorAll('[data-more-idx="' + prevFocusMore + '"]');
+      if (mEls.length > 0) restoreEl = mEls[0];
     } else if (prevHeroId) {
       restoreEl = document.getElementById(prevHeroId);
     }
-    if (restoreEl) setFocus(restoreEl);
-    else ensureFocus();
+
+    if (restoreEl) setFocus(restoreEl, preserveScroll);
+    else if (!preserveScroll) ensureFocus();
+    else {
+      // If scrolling down and exact item disappeared, pick the nearest visible card instead of jumping to top!
+      var list = getFocusables();
+      var nearest = null;
+      var bestDist = Infinity;
+      for (var nf = 0; nf < list.length; nf++) {
+        if (list[nf].classList.contains('rail-item')) continue;
+        var nr = list[nf].getBoundingClientRect();
+        if (nr.top >= 0 && nr.bottom <= window.innerHeight) {
+          var d = Math.abs(nr.top - 120);
+          if (d < bestDist) { bestDist = d; nearest = list[nf]; }
+        }
+      }
+      if (nearest) setFocus(nearest, true);
+      else ensureFocus();
+    }
   }
 
   function bindHomeStatic() {
