@@ -1,6 +1,6 @@
 /* eslint-disable */
 /*
- * Vega TV TizenBrew Service (ES5 compatible - Node.js v4.4.3+)
+ * Monu Local Media & Provider Service (ES5 compatible - Node.js v4.4.3+)
  * Zero external runtime dependencies: uses only Node.js built-in modules.
  *
  * Provides:
@@ -28,12 +28,12 @@
   var path = require('path');
   var os = require('os');
 
-  // Guard against double-starting inside the same TizenBrew vm context
+  // Guard against double-starting inside the same vm context
   if (typeof global !== 'undefined' && global.__VEGA_TV_SERVICE_STARTED__) {
     return;
   }
 
-  var SERVICE_VERSION = '2.0.0';
+  var SERVICE_VERSION = '2.1.0';
   var MONU_REPO = 'mohit-harne/Monu_App';
   var DEFAULT_PORTS = [8787, 8788, 8789, 8790];
   var activePort = 8787;

@@ -832,6 +832,23 @@ button, input {
   background: #000;
   object-fit: contain;
 }
+/* Samsung Tizen AVPlay hardware plane transparency (fixes audio-only black screen!) */
+html.avplay-active,
+body.avplay-active,
+body.avplay-active #player-overlay {
+  background: transparent !important;
+}
+body.avplay-active #app,
+body.avplay-active #info-overlay {
+  visibility: hidden !important;
+}
+#av-player {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: transparent;
+  z-index: 499;
+}
 #iframe-el {
   width: 100%; height: 100%;
   border: 0;
@@ -873,8 +890,8 @@ button, input {
   display: -webkit-flex; display: flex;
   -webkit-flex-direction: column; flex-direction: column;
   -webkit-justify-content: space-between; justify-content: space-between;
-  padding: 36px 56px 38px 56px;
-  background: linear-gradient(180deg, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.0) 24%, rgba(0,0,0,0.0) 58%, rgba(0,0,0,0.62) 78%, rgba(0,0,0,0.96) 100%);
+  padding: 42px 60px 44px 60px;
+  background: linear-gradient(180deg, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.0) 24%, rgba(0,0,0,0.0) 54%, rgba(0,0,0,0.68) 76%, rgba(0,0,0,0.96) 100%);
   transition: opacity 0.2s ease;
   z-index: 510;
 }
@@ -887,56 +904,56 @@ button, input {
 .nf-top-left {
   display: -webkit-flex; display: flex;
   -webkit-align-items: center; align-items: center;
-  max-width: 72%;
+  max-width: 70%;
 }
 .nf-back-circle {
-  width: 54px; height: 54px;
+  width: 70px; height: 70px;
   border-radius: 50%;
-  border: 2px solid rgba(255,255,255,0.28);
-  background: rgba(0,0,0,0.42);
+  border: 3px solid rgba(255,255,255,0.34);
+  background: rgba(0,0,0,0.48);
   color: #fff;
   display: -webkit-flex; display: flex;
   -webkit-align-items: center; align-items: center;
   -webkit-justify-content: center; justify-content: center;
-  margin-right: 22px;
+  margin-right: 26px;
   cursor: pointer;
   -webkit-flex-shrink: 0; flex-shrink: 0;
 }
-.nf-back-circle svg { width: 28px; height: 28px; display: block; }
+.nf-back-circle svg { width: 36px; height: 36px; display: block; }
 .nf-back-circle.focused {
-  background: rgba(255,255,255,0.22);
+  background: rgba(255,255,255,0.24);
   border-color: #fff !important;
-  outline: 3px solid #fff !important;
+  outline: 4px solid #fff !important;
   outline-offset: 2px;
 }
 .player-title {
-  font-size: 36px; font-weight: 800; letter-spacing: -0.4px;
-  text-shadow: 0 2px 16px rgba(0,0,0,0.9);
+  font-size: 46px; font-weight: 800; letter-spacing: -0.5px;
+  text-shadow: 0 3px 18px rgba(0,0,0,0.92);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.player-sub { font-size: 16px; color: rgba(255,255,255,0.78); margin-top: 4px; font-weight: 600; }
+.player-sub { font-size: 22px; color: rgba(255,255,255,0.82); margin-top: 6px; font-weight: 600; }
 .p-badge {
   display: inline-block;
-  padding: 5px 12px;
-  border-radius: 4px;
-  background: rgba(255,255,255,0.14);
-  font-size: 13px;
+  padding: 8px 16px;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.16);
+  font-size: 16px;
   font-weight: 800;
-  letter-spacing: 0.8px;
+  letter-spacing: 0.9px;
   text-transform: uppercase;
-  margin-left: 10px;
+  margin-left: 12px;
   color: #fff;
 }
 .p-badge.accent { background: #E50914; }
 .nf-seek-row {
   display: -webkit-flex; display: flex;
   -webkit-align-items: center; align-items: center;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
-.seek-wrap { -webkit-flex: 1; flex: 1; position: relative; margin-right: 20px; }
+.seek-wrap { -webkit-flex: 1; flex: 1; position: relative; margin-right: 26px; }
 .seekbar-hit {
   position: relative;
-  padding: 18px 0 18px 0;
+  padding: 22px 0 22px 0;
   border-radius: 10px;
   border: 2px solid transparent;
   cursor: pointer;
@@ -947,14 +964,14 @@ button, input {
 }
 .seek-track {
   position: relative;
-  width: 100%; height: 6px;
+  width: 100%; height: 10px;
   background: rgba(255,255,255,0.30);
   border-radius: 999px;
 }
-.seekbar-hit.focused .seek-track { height: 10px; }
+.seekbar-hit.focused .seek-track { height: 14px; }
 .seek-buf {
   position: absolute; left: 0; top: 0; bottom: 0;
-  background: rgba(255,255,255,0.44);
+  background: rgba(255,255,255,0.46);
   border-radius: 999px;
   width: 0%;
 }
@@ -968,30 +985,30 @@ button, input {
   position: absolute;
   top: 50%;
   left: 0%;
-  width: 18px; height: 18px;
-  margin-left: -9px;
-  margin-top: -9px;
+  width: 26px; height: 26px;
+  margin-left: -13px;
+  margin-top: -13px;
   border-radius: 50%;
   background: #E50914;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.85);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.88);
 }
 .seekbar-hit.focused .seek-knob {
-  width: 24px; height: 24px;
-  margin-left: -12px;
-  margin-top: -12px;
-  box-shadow: 0 0 0 6px rgba(229,9,20,0.38), 0 4px 16px rgba(0,0,0,0.9);
+  width: 34px; height: 34px;
+  margin-left: -17px;
+  margin-top: -17px;
+  box-shadow: 0 0 0 8px rgba(229,9,20,0.40), 0 4px 18px rgba(0,0,0,0.92);
 }
 .seek-preview {
   position: absolute;
-  top: -32px;
+  top: -42px;
   left: 0%;
   transform: translateX(-50%);
   -webkit-transform: translateX(-50%);
-  padding: 5px 14px;
-  border-radius: 6px;
+  padding: 7px 18px;
+  border-radius: 8px;
   background: #FFFFFF;
   color: #111115;
-  font-size: 15px;
+  font-size: 22px;
   font-weight: 800;
   white-space: nowrap;
   pointer-events: none;
@@ -1000,63 +1017,65 @@ button, input {
 .seekbar-hit.focused .seek-preview,
 .seekbar-hit.scrubbing .seek-preview { display: block; }
 .nf-time-side {
-  min-width: 96px;
+  min-width: 132px;
   text-align: right;
-  font-size: 20px;
-  font-weight: 700;
+  font-size: 28px;
+  font-weight: 800;
   color: #fff;
   font-variant-numeric: tabular-nums;
 }
 .seek-times {
   display: -webkit-flex; display: flex;
   -webkit-justify-content: space-between; justify-content: space-between;
-  font-size: 14px;
-  font-weight: 600;
-  color: rgba(255,255,255,0.68);
-  margin-top: -6px;
-  margin-bottom: 10px;
-  padding-right: 116px;
+  font-size: 20px;
+  font-weight: 700;
+  color: rgba(255,255,255,0.78);
+  margin-top: -8px;
+  margin-bottom: 14px;
+  padding-right: 158px;
 }
 .player-controls {
   display: -webkit-flex; display: flex;
   -webkit-align-items: center; align-items: center;
   -webkit-justify-content: space-between; justify-content: space-between;
-  -webkit-flex-wrap: nowrap; flex-wrap: nowrap;
+  -webkit-flex-wrap: wrap; flex-wrap: wrap;
 }
 .p-ctrl-group {
   display: -webkit-flex; display: flex;
   -webkit-align-items: center; align-items: center;
+  -webkit-flex-wrap: wrap; flex-wrap: wrap;
 }
-/* Pure Netflix floating transparent icon controls (no clunky boxes!) */
+/* BIG 65-inch Netflix floating transparent icon controls */
 .p-btn {
   display: -webkit-inline-flex; display: inline-flex;
   -webkit-align-items: center; align-items: center;
   -webkit-justify-content: center; justify-content: center;
-  padding: 12px 14px;
-  margin-right: 8px;
-  border-radius: 10px;
-  border: 2px solid transparent;
+  padding: 14px 18px;
+  margin-right: 12px;
+  margin-bottom: 6px;
+  border-radius: 12px;
+  border: 3px solid transparent;
   background: transparent;
-  color: rgba(255,255,255,0.92);
-  font-size: 16px;
-  font-weight: 700;
+  color: rgba(255,255,255,0.94);
+  font-size: 22px;
+  font-weight: 800;
   cursor: pointer;
   white-space: nowrap;
 }
-.p-btn svg { width: 28px; height: 28px; margin-right: 6px; display: block; }
-.p-btn.sm-txt { font-size: 15px; padding: 10px 13px; }
-.p-btn.sm-txt svg { width: 22px; height: 22px; margin-right: 6px; }
+.p-btn svg { width: 38px; height: 38px; margin-right: 8px; display: block; }
+.p-btn.sm-txt { font-size: 19px; padding: 13px 16px; }
+.p-btn.sm-txt svg { width: 26px; height: 26px; margin-right: 8px; }
 .p-btn.icon-only svg { margin-right: 0; }
 .p-btn.p-play-btn {
-  width: 64px; height: 64px;
+  width: 86px; height: 86px;
   border-radius: 50%;
   padding: 0;
-  margin-right: 14px;
-  background: rgba(255,255,255,0.14);
+  margin-right: 18px;
+  background: rgba(255,255,255,0.16);
   color: #fff;
-  border: 2px solid rgba(255,255,255,0.34);
+  border: 3px solid rgba(255,255,255,0.38);
 }
-.p-btn.p-play-btn svg { width: 30px; height: 30px; margin-right: 0; }
+.p-btn.p-play-btn svg { width: 40px; height: 40px; margin-right: 0; }
 .p-btn.focused {
   background: rgba(255,255,255,0.18) !important;
   color: #FFFFFF !important;
@@ -1233,8 +1252,9 @@ button, input {
   <div class="info-body" id="info-body"></div>
 </div>
 
-<!-- Video Player Overlay (NO crossorigin="anonymous" on video so direct CDNs never CORS-fail!) -->
+<!-- Video Player Overlay (NO crossorigin="anonymous" on video; av-player object for Samsung AVPlay!) -->
 <div id="player-overlay" class="hidden">
+  <object id="av-player" type="application/avplayer" class="hidden"></object>
   <video id="video-el" playsinline webkit-playsinline preload="auto"></video>
   <iframe id="iframe-el" class="hidden" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen="true" referrerpolicy="no-referrer"></iframe>
   <div id="player-resolving" class="hidden">
@@ -1330,11 +1350,11 @@ button, input {
 
 <script>
 /* eslint-disable */
-/* Vega TV - Pure ES5 Self-Contained TizenBrew TV Client */
+/* Monu - Pure ES5 Self-Contained Samsung Tizen TV Client */
 (function () {
   'use strict';
 
-  var APP_VERSION = '2.0.0';
+  var APP_VERSION = '2.1.0';
   var SERVICE_PORTS = [8787, 8788, 8789, 8790];
   var SERVICE_URL = 'http://127.0.0.1:8787';
   var SERVICE_INFO = null;
@@ -1651,7 +1671,7 @@ button, input {
   }
 
   // =========================================================================
-  // Service Discovery (polls TizenBrew background service until ready)
+  // Service Discovery (polls Monu local background service until ready)
   // =========================================================================
   var connectAttempts = 0;
   function discoverService(cb) {
@@ -1660,10 +1680,10 @@ button, input {
       if (idx >= SERVICE_PORTS.length) {
         connectAttempts++;
         document.getElementById('splash-msg').textContent =
-          'Waiting for TizenBrew service... (attempt ' + connectAttempts + ')';
+          'Starting Monu service... (' + connectAttempts + ')';
         if (connectAttempts >= 12) {
           document.getElementById('splash-msg').textContent =
-            'Service starting slowly. Retrying... (Make sure TizenBrew is running)';
+            'Service starting slowly. Retrying...';
         }
         setTimeout(function () { discoverService(cb); }, 700);
         return;
@@ -1683,7 +1703,7 @@ button, input {
               SERVICE_INFO = info;
               var verMatch = info.version === APP_VERSION;
               document.getElementById('svc-dot').className = verMatch ? 'dot ok' : 'dot';
-              document.getElementById('svc-text').textContent = 'SVC v' + (info.version || '?') + (verMatch ? '' : ' (Restart Brew!)');
+              document.getElementById('svc-text').textContent = 'SVC v' + (info.version || '?') + (verMatch ? '' : ' (Restart App)');
               var uiTxt = document.getElementById('ui-ver-text');
               if (uiTxt) uiTxt.textContent = 'UI v' + APP_VERSION + ' \u2022 :' + port;
               return cb();
@@ -2118,12 +2138,12 @@ button, input {
 
   function isBollywoodLike(post, catTitle) {
     var txt = (String(catTitle || '') + ' ' + String((post && post.title) || '') + ' ' + String((post && post.tag) || '')).toLowerCase();
-    return /\b(bollywood|hindi\s*movies?|hindi\s*cinema|desi|bwood|hindi\s*only|indian\s*hindi)\b/.test(txt) || (/\bhindi\b/.test(txt) && !/\b(south|telugu|tamil|malayalam|kannada|dubbed|korean|hollywood|english)\b/.test(txt));
+    return /\b(bollywood|b[\s\-]?wood|hindi|desi|indian|hin)\b/.test(txt) && !/\b(south|tollywood|kollywood|mollywood|sandalwood|telugu|tamil|malayalam|kannada|korean|japanese|chinese|anime|hollywood)\b/.test(txt);
   }
 
   function isSouthLike(post, catTitle) {
     var txt = (String(catTitle || '') + ' ' + String((post && post.title) || '') + ' ' + String((post && post.tag) || '')).toLowerCase();
-    return /\b(south|tollywood|kollywood|mollywood|sandalwood|telugu|tamil|malayalam|kannada|south\s*indian|south\s*dubbed|hindi\s*dubbed)\b/.test(txt);
+    return /\b(south|tollywood|kollywood|mollywood|sandalwood|telugu|tamil|malayalam|kannada|south\s*indian|south\s*dubbed|hindi\s*dubbed|dubbed)\b/.test(txt);
   }
 
   function sortLatestFirst(list) {
@@ -2248,7 +2268,7 @@ button, input {
       }
 
       var merged = mergePostsList(flatEntries);
-      var HOME_ROW_CAP = 16;
+      var HOME_ROW_CAP = 14;
 
       // Sort EVERY category Latest -> Old!
       var trendingAll = sortLatestFirst(merged);
@@ -2387,22 +2407,19 @@ button, input {
         if (!entry.rows[i] || entry.rows[i].length === 0) todo.push(i);
       }
     } else {
-      // All Providers mode: prioritize first 2 rows PLUS any Bollywood / South rows (up to 4 total per provider)!
+      // All Providers mode: fetch ALL catalog rows (up to 8 per provider) so Bollywood, South, Movies & Series ALL load!
       var picked = {};
-      for (var j = 0; j < Math.min(catalog.length, 2); j++) {
+      for (var j = 0; j < Math.min(catalog.length, 4); j++) {
         picked[j] = 1;
         if (!entry.rows[j] || entry.rows[j].length === 0) todo.push(j);
       }
-      for (var b = 2; b < catalog.length && Object.keys(picked).length < 4; b++) {
-        var ct = String(catalog[b].title || '').toLowerCase();
-        if (/\b(bollywood|hindi|south|telugu|tamil|malayalam|kannada|series|movies?)\b/.test(ct)) {
-          picked[b] = 1;
-          if (!entry.rows[b] || entry.rows[b].length === 0) todo.push(b);
-        }
+      for (var b = 4; b < catalog.length && Object.keys(picked).length < 8; b++) {
+        picked[b] = 1;
+        if (!entry.rows[b] || entry.rows[b].length === 0) todo.push(b);
       }
     }
     if (todo.length === 0) {
-      entry.fullLoaded = targetIsSingle || catalog.length <= 2;
+      entry.fullLoaded = targetIsSingle || catalog.length <= 8;
       return onUpdate(false);
     }
 
@@ -3155,7 +3172,7 @@ button, input {
     if (SERVICE_INFO && SERVICE_INFO.version !== APP_VERSION) {
       html += '<div class="panel" style="border-color:var(--warn);background:rgba(251,191,36,0.10);">' +
         '  <div class="panel-title" style="color:var(--warn);">Old Background Service Detected (v' + escHtml(SERVICE_INFO.version) + ')</div>' +
-        '  <div class="panel-desc" style="margin-bottom:0;">Monu UI is v' + APP_VERSION + ', but TizenBrew kept the old service running in memory. <strong>Hold Back / Exit TizenBrew completely and reopen it</strong> so installs use fast jsDelivr CDN v' + APP_VERSION + '.</div>' +
+        '  <div class="panel-desc" style="margin-bottom:0;">Monu UI is v' + APP_VERSION + ', but an older background service is still running in memory. <strong>Fully close and reopen Monu</strong> so the latest service v' + APP_VERSION + ' starts cleanly.</div>' +
         '</div>';
     }
 
@@ -3428,7 +3445,7 @@ button, input {
       '    <div class="set-val">' + engineLabel + '</div>' +
       '  </div>' +
       '  <div class="set-row" data-focus="set" id="set-proxy">' +
-      '    <div><div class="set-label">Stream Proxy Mode</div><div class="set-hint">Routes protected HLS/MP4 streams through the local TizenBrew Node.js proxy to bypass CORS and inject Referer/Origin headers.</div></div>' +
+      '    <div><div class="set-label">Stream Proxy Mode</div><div class="set-hint">Routes protected HLS/MP4 streams through the local Monu proxy to bypass CORS and inject Referer/Origin headers.</div></div>' +
       '    <div class="set-val">' + proxyLabel + '</div>' +
       '  </div>' +
       '  <div class="set-row" data-focus="set" id="set-audio">' +
@@ -3445,7 +3462,7 @@ button, input {
       '  </div>' +
       (SERVICE_INFO && SERVICE_INFO.otaVersion ? (
         '  <div class="set-row" data-focus="set" id="set-reset-ota">' +
-        '    <div><div class="set-label">Reset OTA Update</div><div class="set-hint">Revert to the base TizenBrew build if an update causes issues.</div></div>' +
+        '    <div><div class="set-label">Reset OTA Update</div><div class="set-hint">Revert to the base installed build if an update causes issues.</div></div>' +
         '    <div class="set-val" style="color:var(--danger);">Reset</div>' +
         '  </div>'
       ) : '') +
@@ -3457,7 +3474,7 @@ button, input {
       '  <div class="panel">' +
       '    <div class="panel-title">About & Credits</div>' +
       '    <div class="panel-desc" style="margin-bottom:0;">' +
-      '      <strong>Monu for TizenBrew</strong> v2.0.0<br/>' +
+      '      <strong>Monu for Samsung Tizen TV</strong> v2.1.0<br/>' +
       '      Unofficial modification of Vega.<br/>' +
       '      Based on Vega, developed by Vega Org and its contributors.<br/>' +
       '      Original project: https://github.com/vega-org/vega-app<br/>' +
@@ -4069,6 +4086,19 @@ button, input {
     } catch (e) {}
   }
 
+  function setAvplaySurface(active) {
+    var avObj = document.getElementById('av-player');
+    if (active) {
+      document.documentElement.classList.add('avplay-active');
+      document.body.classList.add('avplay-active');
+      if (avObj) avObj.classList.remove('hidden');
+    } else {
+      document.documentElement.classList.remove('avplay-active');
+      document.body.classList.remove('avplay-active');
+      if (avObj) avObj.classList.add('hidden');
+    }
+  }
+
   function startStreamEngine(st, fmt, forceProxy, seekTo) {
     var resolved = buildPlayableUrl(st, forceProxy, fmt, player.useBoost);
     player.detectedFmt = fmt;
@@ -4092,6 +4122,7 @@ button, input {
     if (fmt === 'iframe') {
       player.useAvplay = false;
       player.useIframe = true;
+      setAvplaySurface(false);
       video.pause();
       video.classList.add('hidden');
       iframe.classList.remove('hidden');
@@ -4118,6 +4149,7 @@ button, input {
 
     if (forceAvplay && hasAvplay) {
       player.useAvplay = true;
+      setAvplaySurface(true);
       video.classList.add('hidden');
       document.getElementById('p-mode-pill').textContent = 'AVPlay' + (resolved.proxied ? '+Proxy' : '');
       startAvplay(resolved.url, seekTo, st.headers);
@@ -4127,6 +4159,7 @@ button, input {
     }
 
     player.useAvplay = false;
+    setAvplaySurface(false);
     video.classList.remove('hidden');
     clearVideoTracks(video);
 
@@ -4281,6 +4314,7 @@ button, input {
       var av = window.webapis.avplay;
       try { av.stop(); } catch (e) {}
       try { av.close(); } catch (e) {}
+      setAvplaySurface(true);
       av.open(url);
       if (headersObj && typeof headersObj === 'object') {
         try {
@@ -4292,7 +4326,11 @@ button, input {
           }
         } catch (he) {}
       }
-      av.setDisplayRect(0, 0, window.innerWidth, window.innerHeight);
+      // On Samsung Tizen TVs with screen.size.normal.1080.1920, AVPlay uses the 1920x1080 hardware plane!
+      var dw = window.innerWidth >= 1200 ? 1920 : (window.innerWidth || 1920);
+      var dh = window.innerHeight >= 700 ? 1080 : (window.innerHeight || 1080);
+      try { av.setDisplayRect(0, 0, dw, dh); } catch (dre) { try { av.setDisplayRect(0, 0, 1920, 1080); } catch (dre2) {} }
+      try { av.setDisplayMethod('PLAYER_DISPLAY_MODE_LETTER_BOX'); } catch (dme) {}
       av.setListener({
         onbufferingstart: function () { document.getElementById('player-spinner').classList.remove('hidden'); },
         onbufferingcomplete: function () { document.getElementById('player-spinner').classList.add('hidden'); },
@@ -4604,6 +4642,8 @@ button, input {
     if (player.useAvplay && window.webapis && window.webapis.avplay) {
       try { window.webapis.avplay.stop(); window.webapis.avplay.close(); } catch (e) {}
     }
+    setAvplaySurface(false);
+    player.useAvplay = false;
     var video = document.getElementById('video-el');
     var iframe = document.getElementById('iframe-el');
     if (iframe) { iframe.src = 'about:blank'; iframe.classList.add('hidden'); }
@@ -5111,7 +5151,7 @@ button, input {
   }
 
   // =========================================================================
-  // In-App OTA Auto-Updater (Zero TizenBrew uninstall/reinstall ever again!)
+  // In-App OTA Auto-Updater (Updates straight inside Monu — zero re-installs!)
   // =========================================================================
   function compareVer(a, b) {
     var pa = String(a || '0').replace(/^v/i, '').split('.');
@@ -5151,7 +5191,7 @@ button, input {
 
   function showUpdatePopup(info) {
     var opts = [
-      { label: 'Update Now to v' + info.latestVersion, sub: 'Installs inside Monu \u2014 no TizenBrew reinstall needed!', active: true },
+      { label: 'Update Now to v' + info.latestVersion, sub: 'Installs cleanly inside Monu \u2014 no reinstall needed!', active: true },
       { label: 'Later', sub: 'Keep using v' + APP_VERSION + ' for now' }
     ];
     openModal('Update Available (v' + info.latestVersion + ')', opts, function (choice) {
