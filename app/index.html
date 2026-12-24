@@ -29,10 +29,10 @@ html, body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: linear-gradient(135deg, #06060A 0%, #0C0D14 55%, #07070B 100%);
+  background: #07070B;
   color: var(--text);
   font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  font-size: 16px;
+  font-size: 18px;
   -webkit-font-smoothing: antialiased;
   user-select: none;
 }
@@ -45,34 +45,32 @@ button, input {
 
 .hidden { display: none !important; }
 
-/* Focus style - lightweight & high-contrast for low-RAM Samsung TVs */
+/* Focus style - ultra-lightweight & high-contrast for zero-lag 65-inch Samsung TVs */
 [data-focus] {
-  transition: transform 0.1s ease, border-color 0.1s ease;
   outline: none;
 }
 .focused {
   border-color: var(--accent) !important;
-  box-shadow: 0 0 0 3px var(--accent) !important;
-  transform: scale(1.03);
-  will-change: transform;
+  outline: 4px solid var(--accent) !important;
+  outline-offset: 2px;
   z-index: 20 !important;
+}
+.poster-card.focused {
+  background: #232533 !important;
 }
 .btn-primary.focused {
   background: var(--accent) !important;
   color: var(--accent-text) !important;
-  box-shadow: 0 0 0 3px #111115, 0 0 0 6px var(--accent) !important;
-}
-.rail-item.focused, .chip.focused, .btn.focused, .kb-key.focused, .ep-row.focused, .prov-card.focused, .set-row.focused {
-  transform: scale(1.02);
+  outline: 4px solid var(--accent) !important;
+  outline-offset: 3px;
 }
 .rail-item .icon svg {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   display: block;
   margin: 0 auto;
 }
 .section { contain: layout style; }
-.poster-card { contain: layout style paint; }
 
 /* Splash Screen */
 #splash {
@@ -117,13 +115,13 @@ button, input {
   display: -webkit-flex; display: flex;
 }
 
-/* Left Navigation Rail */
+/* Left Navigation Rail - sized for 65-inch TV */
 #rail {
-  width: 210px;
+  width: 236px;
   height: 100%;
-  background: linear-gradient(180deg, rgba(16,16,22,0.98) 0%, rgba(10,10,14,0.98) 100%);
+  background: #0B0C12;
   border-right: 1px solid var(--border);
-  padding: 24px 14px;
+  padding: 28px 16px;
   display: -webkit-flex; display: flex;
   -webkit-flex-direction: column; flex-direction: column;
   -webkit-flex-shrink: 0; flex-shrink: 0;
@@ -132,70 +130,70 @@ button, input {
 .brand {
   display: -webkit-flex; display: flex;
   -webkit-align-items: center; align-items: center;
-  padding: 6px 10px 24px 10px;
+  padding: 6px 10px 28px 10px;
 }
 .brand-mark {
-  width: 38px; height: 38px; border-radius: 11px;
+  width: 46px; height: 46px; border-radius: 13px;
   background: var(--accent); color: var(--accent-text);
-  font-weight: 900; font-size: 22px;
+  font-weight: 900; font-size: 26px;
   display: -webkit-flex; display: flex;
   -webkit-align-items: center; align-items: center;
   -webkit-justify-content: center; justify-content: center;
-  margin-right: 12px;
+  margin-right: 14px;
   -webkit-flex-shrink: 0; flex-shrink: 0;
 }
-.brand-name { font-size: 22px; font-weight: 800; letter-spacing: 0.4px; }
-.brand-tag { font-size: 10px; color: var(--muted); letter-spacing: 1.4px; text-transform: uppercase; }
+.brand-name { font-size: 26px; font-weight: 800; letter-spacing: 0.4px; }
+.brand-tag { font-size: 12px; color: var(--muted); letter-spacing: 1.4px; text-transform: uppercase; }
 
 .rail-item {
   position: relative;
   display: -webkit-flex; display: flex;
   -webkit-align-items: center; align-items: center;
-  padding: 13px 14px;
-  margin-bottom: 8px;
-  border-radius: 13px;
+  padding: 15px 16px;
+  margin-bottom: 10px;
+  border-radius: 14px;
   border: 2px solid transparent;
   background: transparent;
   color: var(--muted);
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 600;
   cursor: pointer;
 }
 .rail-item.active {
-  background: rgba(255,255,255,0.09);
+  background: rgba(255,255,255,0.10);
   color: var(--text);
 }
 .rail-item.active:before {
   content: '';
   position: absolute;
-  left: -14px;
+  left: -16px;
   top: 12px;
   bottom: 12px;
-  width: 4px;
+  width: 5px;
   border-radius: 0 4px 4px 0;
   background: var(--accent);
 }
 .rail-item .icon {
-  width: 24px;
+  width: 28px;
   text-align: center;
   margin-right: 14px;
-  font-size: 18px;
+  font-size: 20px;
 }
 .rail-spacer { -webkit-flex: 1; flex: 1; }
 .rail-status {
-  padding: 12px;
-  border-radius: 12px;
+  padding: 14px;
+  border-radius: 13px;
   background: var(--surface-low);
   border: 1px solid var(--border);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   line-height: 1.45;
 }
 .dot {
   display: inline-block;
-  width: 8px; height: 8px;
+  width: 9px; height: 9px;
   border-radius: 50%;
-  margin-right: 6px;
+  margin-right: 7px;
   background: var(--warn);
 }
 .dot.ok { background: var(--ok); }
@@ -208,63 +206,62 @@ button, input {
   overflow-y: auto;
   overflow-x: hidden;
   position: relative;
-  padding: 0 0 60px 0;
+  padding: 0 0 80px 0;
 }
 #main::-webkit-scrollbar { width: 6px; }
-#main::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border-radius: 6px; }
+#main::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 6px; }
 
 /* Top Bar */
 .topbar {
   display: -webkit-flex; display: flex;
   -webkit-align-items: center; align-items: center;
   -webkit-justify-content: space-between; justify-content: space-between;
-  padding: 18px 34px 10px 34px;
+  padding: 22px 40px 14px 40px;
 }
-.page-title { font-size: 26px; font-weight: 800; letter-spacing: -0.3px; }
+.page-title { font-size: 32px; font-weight: 800; letter-spacing: -0.4px; }
 .top-meta {
   display: -webkit-flex; display: flex;
   -webkit-align-items: center; align-items: center;
 }
 .pill {
   display: inline-block;
-  padding: 6px 14px;
+  padding: 8px 18px;
   border-radius: 999px;
   background: var(--surface);
   border: 1px solid var(--border);
-  font-size: 13px;
+  font-size: 15px;
   color: var(--muted);
-  margin-left: 10px;
+  margin-left: 12px;
 }
 .pill strong { color: var(--text); }
 
-/* Hero Banner */
+/* Hero Banner - 65-inch scale */
 .hero {
   position: relative;
-  margin: 8px 34px 26px 34px;
-  height: 330px;
-  border-radius: 22px;
+  margin: 10px 40px 30px 40px;
+  height: 410px;
+  border-radius: 24px;
   overflow: hidden;
   background: #14141A;
   border: 1px solid var(--border);
 }
 .hero-bg {
   position: absolute;
-  top: 0; right: 0; bottom: 0; width: 72%;
+  top: 0; right: 0; bottom: 0; width: 70%;
   background-size: cover;
   background-position: center 18%;
-  opacity: 0.72;
+  opacity: 0.78;
 }
 .hero-vignette {
   position: absolute;
   top: 0; left: 0; right: 0; bottom: 0;
-  background: linear-gradient(90deg, rgba(8,8,11,0.98) 0%, rgba(8,8,11,0.88) 42%, rgba(8,8,11,0.18) 100%),
-              linear-gradient(0deg, rgba(8,8,11,0.92) 0%, rgba(8,8,11,0) 45%);
+  background: linear-gradient(90deg, #09090D 0%, rgba(9,9,13,0.92) 40%, rgba(9,9,13,0.15) 100%);
 }
 .hero-content {
   position: relative;
   z-index: 2;
   max-width: 60%;
-  padding: 36px 40px;
+  padding: 44px 48px;
   height: 100%;
   display: -webkit-flex; display: flex;
   -webkit-flex-direction: column; flex-direction: column;
@@ -272,53 +269,52 @@ button, input {
 }
 .hero-badge {
   display: inline-block;
-  padding: 4px 11px;
+  padding: 6px 15px;
   border-radius: 999px;
   background: var(--accent-soft);
   color: var(--accent);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 1px;
   text-transform: uppercase;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
   width: auto;
   -webkit-align-self: flex-start; align-self: flex-start;
 }
 .hero-title {
-  font-size: 32px;
+  font-size: 46px;
   font-weight: 800;
-  line-height: 1.12;
-  margin-bottom: 10px;
-  text-shadow: 0 2px 16px rgba(0,0,0,0.8);
+  line-height: 1.08;
+  margin-bottom: 12px;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.hero-meta { font-size: 14px; color: var(--muted); margin-bottom: 12px; }
+.hero-meta { font-size: 17px; color: var(--muted); margin-bottom: 14px; }
 .hero-desc {
-  font-size: 15px;
-  color: rgba(245,245,247,0.82);
+  font-size: 18px;
+  color: rgba(245,245,247,0.84);
   line-height: 1.45;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.hero-actions { display: -webkit-flex; display: flex; }
+.hero-actions { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; }
 
 /* Buttons & Chips */
 .btn {
   display: inline-block;
-  padding: 12px 24px;
-  border-radius: 12px;
+  padding: 14px 28px;
+  border-radius: 13px;
   border: 2px solid transparent;
   background: var(--surface-high);
   color: var(--text);
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 700;
-  margin-right: 12px;
+  margin-right: 14px;
   cursor: pointer;
 }
 .btn-primary {
@@ -330,25 +326,25 @@ button, input {
   color: var(--danger);
   border-color: rgba(255, 107, 107, 0.3);
 }
-.btn-sm { padding: 8px 16px; font-size: 13px; border-radius: 10px; }
+.btn-sm { padding: 10px 20px; font-size: 15px; border-radius: 11px; }
 
 .chips {
   display: -webkit-flex; display: flex;
   -webkit-flex-wrap: nowrap; flex-wrap: nowrap;
   overflow-x: auto;
-  padding: 6px 34px 16px 34px;
+  padding: 8px 40px 18px 40px;
 }
 .chips::-webkit-scrollbar { display: none; }
 .chip {
   -webkit-flex-shrink: 0; flex-shrink: 0;
-  padding: 9px 18px;
+  padding: 11px 22px;
   border-radius: 999px;
   background: var(--surface);
   border: 2px solid var(--border);
   color: var(--muted);
-  font-size: 14px;
-  font-weight: 600;
-  margin-right: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  margin-right: 12px;
   cursor: pointer;
 }
 .chip.active {
@@ -357,40 +353,40 @@ button, input {
   border-color: var(--accent);
 }
 
-/* Rows & Cards */
-.section { margin-bottom: 28px; }
+/* Rows & Cards - BIG & crisp for 65-inch TV */
+.section { margin-bottom: 34px; }
 .section-head {
   display: -webkit-flex; display: flex;
   -webkit-align-items: center; align-items: center;
   -webkit-justify-content: space-between; justify-content: space-between;
-  padding: 0 34px 12px 34px;
+  padding: 0 40px 14px 40px;
 }
-.section-title { font-size: 20px; font-weight: 700; }
-.section-sub { font-size: 13px; color: var(--muted); }
+.section-title { font-size: 25px; font-weight: 800; letter-spacing: -0.2px; }
+.section-sub { font-size: 15px; color: var(--muted); }
 
 .row-scroll {
   display: -webkit-flex; display: flex;
   overflow-x: auto;
-  padding: 10px 34px 14px 34px;
+  padding: 10px 40px 16px 40px;
 }
 .row-scroll::-webkit-scrollbar { display: none; }
 
 .poster-card {
   position: relative;
-  width: 170px;
+  width: 228px;
   -webkit-flex-shrink: 0; flex-shrink: 0;
-  margin-right: 16px;
-  border-radius: 14px;
+  margin-right: 22px;
+  border-radius: 16px;
   background: var(--surface);
-  border: 2px solid var(--border);
+  border: 3px solid var(--border);
   overflow: hidden;
   cursor: pointer;
 }
 .poster-art {
   position: relative;
   width: 100%;
-  height: 238px;
-  background: linear-gradient(135deg, #22222E 0%, #121218 100%);
+  height: 318px;
+  background: #171822;
   overflow: hidden;
 }
 .poster-art img {
@@ -407,51 +403,62 @@ button, input {
   display: -webkit-flex; display: flex;
   -webkit-align-items: center; align-items: center;
   -webkit-justify-content: center; justify-content: center;
-  padding: 14px;
+  padding: 18px;
   text-align: center;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 700;
   color: var(--muted);
-  background: linear-gradient(145deg, #1E1E2A 0%, #111117 100%);
+  background: #191A25;
 }
 .poster-tag {
   position: absolute;
   z-index: 2;
-  top: 8px; left: 8px;
-  padding: 3px 8px;
-  border-radius: 7px;
-  background: rgba(8,8,11,0.82);
+  top: 10px; left: 10px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(8,8,11,0.88);
   color: #fff;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.4px;
   text-transform: uppercase;
+}
+.poster-src-badge {
+  position: absolute;
+  z-index: 2;
+  top: 10px; right: 10px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.92);
+  color: #0B0C12;
+  font-size: 12px;
+  font-weight: 800;
 }
 .poster-progress {
   position: absolute;
   z-index: 2;
   left: 0; right: 0; bottom: 0;
-  height: 4px;
+  height: 5px;
   background: rgba(255,255,255,0.22);
 }
 .poster-progress-bar {
   height: 100%;
   background: var(--accent);
 }
-.poster-info { padding: 10px 11px 12px 11px; }
+.poster-info { padding: 13px 14px 15px 14px; }
 .poster-title {
-  font-size: 14px; font-weight: 700; line-height: 1.25;
+  font-size: 17px; font-weight: 700; line-height: 1.26;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.poster-meta { font-size: 12px; color: var(--muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.poster-meta { font-size: 14px; color: var(--muted); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Grid View */
 .grid {
   display: -webkit-flex; display: flex;
   -webkit-flex-wrap: wrap; flex-wrap: wrap;
-  padding: 10px 34px;
+  padding: 12px 40px;
 }
-.grid .poster-card { margin-bottom: 18px; }
+.grid .poster-card { margin-bottom: 24px; }
 
 /* Search View */
 .search-box-wrap { padding: 10px 34px 16px 34px; }
@@ -595,21 +602,20 @@ button, input {
 .info-body {
   position: relative;
   z-index: 2;
-  padding: 40px 56px 70px 56px;
+  padding: 44px 60px 80px 60px;
 }
 .info-head {
   display: -webkit-flex; display: flex;
-  margin-bottom: 30px;
+  margin-bottom: 32px;
 }
 .info-poster {
-  width: 220px; height: 320px;
+  width: 276px; height: 400px;
   border-radius: 18px;
   background: var(--surface);
   border: 1px solid var(--border);
   overflow: hidden;
   -webkit-flex-shrink: 0; flex-shrink: 0;
-  margin-right: 36px;
-  box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+  margin-right: 40px;
 }
 .info-poster img { width: 100%; height: 100%; object-fit: cover; }
 .info-meta-col {
@@ -618,39 +624,58 @@ button, input {
   -webkit-flex-direction: column; flex-direction: column;
   -webkit-justify-content: flex-end; justify-content: flex-end;
 }
-.info-title { font-size: 40px; font-weight: 800; line-height: 1.08; margin-bottom: 12px; }
-.info-tags { margin-bottom: 14px; }
+.info-title { font-size: 46px; font-weight: 800; line-height: 1.08; margin-bottom: 14px; }
+.info-tags { margin-bottom: 16px; }
 .info-tag {
   display: inline-block;
-  padding: 4px 12px;
+  padding: 6px 14px;
   border-radius: 999px;
-  background: rgba(255,255,255,0.10);
+  background: rgba(255,255,255,0.12);
   color: var(--text);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
-  margin: 0 8px 6px 0;
+  margin: 0 10px 8px 0;
 }
 .info-synopsis {
-  font-size: 16px;
-  line-height: 1.55;
+  font-size: 19px;
+  line-height: 1.5;
   color: rgba(245,245,247,0.86);
-  max-width: 780px;
+  max-width: 900px;
   margin-bottom: 24px;
 }
-.ep-list { margin-top: 12px; }
+.info-providers {
+  margin: 0 0 22px 0;
+  padding: 18px 22px;
+  border-radius: 16px;
+  background: rgba(21,22,30,0.92);
+  border: 1px solid var(--border);
+}
+.info-providers-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 12px;
+}
+.info-prov-row {
+  display: -webkit-flex; display: flex;
+  -webkit-flex-wrap: wrap; flex-wrap: wrap;
+}
+.ep-list { margin-top: 14px; }
 .ep-row {
   display: -webkit-flex; display: flex;
   -webkit-align-items: center; align-items: center;
   -webkit-justify-content: space-between; justify-content: space-between;
-  padding: 14px 18px;
-  margin-bottom: 8px;
-  border-radius: 12px;
-  background: rgba(24,24,30,0.92);
+  padding: 18px 22px;
+  margin-bottom: 10px;
+  border-radius: 14px;
+  background: rgba(24,24,32,0.94);
   border: 2px solid var(--border);
   cursor: pointer;
 }
-.ep-title { font-size: 16px; font-weight: 700; }
-.ep-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.ep-title { font-size: 19px; font-weight: 700; }
+.ep-sub { font-size: 14px; color: var(--muted); margin-top: 4px; }
 
 /* Full-Screen Cinema Video Player */
 #player-overlay {
@@ -845,11 +870,12 @@ button, input {
 }
 .p-btn.focused {
   border-color: var(--accent) !important;
-  box-shadow: 0 0 0 3px var(--accent) !important;
-  transform: scale(1.04);
+  outline: 4px solid var(--accent) !important;
+  outline-offset: 2px;
 }
 .p-btn.p-play-btn.focused {
-  box-shadow: 0 0 0 3px #111115, 0 0 0 6px var(--accent) !important;
+  outline: 4px solid var(--accent) !important;
+  outline-offset: 3px;
 }
 .quality-bar {
   display: -webkit-flex; display: flex;
@@ -1075,7 +1101,7 @@ button, input {
 (function () {
   'use strict';
 
-  var APP_VERSION = '1.6.0';
+  var APP_VERSION = '1.7.0';
   var SERVICE_PORTS = [8787, 8788, 8789, 8790];
   var SERVICE_URL = 'http://127.0.0.1:8787';
   var SERVICE_INFO = null;
@@ -1118,6 +1144,12 @@ button, input {
   var homeData = { scope: 'all', sections: [], genres: [], heroes: [], heroIdx: 0, loading: false, pending: 0, error: '' };
   var currentInfo = null;
   var currentInfoPost = null;
+  var currentInfoSources = []; // [{ provider, link, title, image, year, rating, tag }]
+  var currentSourceIdx = 0;
+  var metaCache = {}; // provKey::link -> meta object
+  var activeHomeXhrs = [];
+  var activeProbeXhr = null;
+  var activeInfoXhr = null;
   var currentMeta = null;
   var currentEpList = []; // active episode/directLink queue for Next Episode support
   var currentEpIndex = -1;
@@ -1275,12 +1307,15 @@ button, input {
   function xhrJson(method, url, body, cb, customTimeout) {
     var xhr = new XMLHttpRequest();
     xhr.open(method, url, true);
-    xhr.timeout = customTimeout || (url.indexOf('/api/provider/install') !== -1 ? 55000 : (url.indexOf('/api/provider/call') !== -1 ? 40000 : 25000));
+    xhr.timeout = customTimeout || (url.indexOf('/api/provider/install') !== -1 ? 55000 : (url.indexOf('/api/provider/call') !== -1 ? 25000 : 20000));
     if (body !== null && body !== undefined) {
       xhr.setRequestHeader('Content-Type', 'application/json');
     }
+    var settled = false;
     xhr.onreadystatechange = function () {
-      if (xhr.readyState !== 4) return;
+      if (xhr.readyState !== 4 || settled) return;
+      settled = true;
+      if (xhr.status === 0) return; // aborted
       var data = null;
       try { data = JSON.parse(xhr.responseText); } catch (e) {}
       if (xhr.status >= 200 && xhr.status < 300) {
@@ -1289,13 +1324,15 @@ button, input {
         cb(new Error((data && data.error) || ('HTTP ' + xhr.status)));
       }
     };
-    xhr.onerror = function () { cb(new Error('Network error')); };
-    xhr.ontimeout = function () { cb(new Error('Request timed out')); };
+    xhr.onerror = function () { if (!settled) { settled = true; cb(new Error('Network error')); } };
+    xhr.ontimeout = function () { if (!settled) { settled = true; cb(new Error('Request timed out')); } };
+    xhr.onabort = function () { settled = true; };
     xhr.send(body !== null && body !== undefined ? JSON.stringify(body) : null);
+    return xhr;
   }
 
-  function apiCallProvider(prov, modName, fnName, args, cb) {
-    xhrJson('POST', SERVICE_URL + '/api/provider/call', {
+  function apiCallProvider(prov, modName, fnName, args, cb, customTimeout) {
+    return xhrJson('POST', SERVICE_URL + '/api/provider/call', {
       author: prov.author,
       value: prov.value,
       module: modName,
@@ -1305,7 +1342,20 @@ button, input {
       if (err) return cb(err);
       if (res && res.ok === false) return cb(new Error(res.error || 'Provider error'));
       cb(null, res.result);
-    });
+    }, customTimeout);
+  }
+
+  function trackHomeXhr(xhr) {
+    if (!xhr) return;
+    activeHomeXhrs.push(xhr);
+  }
+
+  function abortHomeXhrs() {
+    var list = activeHomeXhrs.slice();
+    activeHomeXhrs = [];
+    for (var i = 0; i < list.length; i++) {
+      try { list[i].abort(); } catch (e) {}
+    }
   }
 
   var playRequestId = 0;
@@ -1426,42 +1476,13 @@ button, input {
     return out;
   }
 
-  // GSAP-style cubic-out smooth scrolling engine (pure ES5, 0 KB weight, interruptible)
-  var scrollAnims = {};
-  var scrollAnimSeq = 0;
-  function smoothScrollTo(el, axis, target, duration) {
+  // Zero-lag instant clamped scrolling for Samsung Tizen TVs (avoids 60fps JS scrollTop repaint storms!)
+  function smoothScrollTo(el, axis, target) {
     if (!el) return;
-    if (!el.__animId) el.__animId = ++scrollAnimSeq;
-    var key = el.__animId + ':' + axis;
-    if (scrollAnims[key]) {
-      try {
-        if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(scrollAnims[key]);
-        else clearTimeout(scrollAnims[key]);
-      } catch (e) {}
-      delete scrollAnims[key];
-    }
     var prop = axis === 'x' ? 'scrollLeft' : 'scrollTop';
     var maxProp = axis === 'x' ? (el.scrollWidth - el.clientWidth) : (el.scrollHeight - el.clientHeight);
     var dest = Math.max(0, Math.min(Math.max(0, maxProp), Math.round(target)));
-    var start = el[prop] || 0;
-    var diff = dest - start;
-    if (Math.abs(diff) < 3) { el[prop] = dest; return; }
-    var dur = duration || 240;
-    var t0 = Date.now();
-    var easeOutCubic = function (t) { var u = 1 - t; return 1 - u * u * u; };
-    function step() {
-      var elapsed = Date.now() - t0;
-      var p = Math.min(1, elapsed / dur);
-      el[prop] = Math.round(start + diff * easeOutCubic(p));
-      if (p < 1) {
-        if (typeof requestAnimationFrame === 'function') scrollAnims[key] = requestAnimationFrame(step);
-        else scrollAnims[key] = setTimeout(step, 16);
-      } else {
-        delete scrollAnims[key];
-      }
-    }
-    if (typeof requestAnimationFrame === 'function') scrollAnims[key] = requestAnimationFrame(step);
-    else scrollAnims[key] = setTimeout(step, 16);
+    if (Math.abs((el[prop] || 0) - dest) >= 2) el[prop] = dest;
   }
 
   function setFocus(el) {
@@ -1516,6 +1537,7 @@ button, input {
         cur.classList.contains('chips') ||
         cur.classList.contains('kb-row') ||
         cur.classList.contains('hero-actions') ||
+        cur.classList.contains('info-prov-row') ||
         cur.classList.contains('search-bar') ||
         cur.classList.contains('player-controls')
       )) {
@@ -1618,6 +1640,9 @@ button, input {
   // Navigation & Rendering
   // =========================================================================
   function navigate(screen) {
+    if (state.screen === 'home' && screen !== 'home') {
+      abortHomeXhrs();
+    }
     state.screen = screen;
     var items = document.querySelectorAll('.rail-item');
     for (var i = 0; i < items.length; i++) {
@@ -1645,12 +1670,15 @@ button, input {
 
   function makeCardHtml(post, prov, idxAttr, progressPct) {
     var safeTitle = escHtml(post.title || 'Untitled');
+    var srcCount = (post.sources && post.sources.length) ? post.sources.length : 1;
     var metaParts = [];
     if (post.year) metaParts.push(post.year);
     if (post.rating) metaParts.push('\u2605 ' + post.rating);
-    if (prov && prov.display_name && state.screen === 'search' && state.searchAll) metaParts.push(prov.display_name);
+    if (srcCount > 1) metaParts.push(srcCount + ' providers');
+    else if (prov && prov.display_name && state.screen === 'search' && state.searchAll) metaParts.push(prov.display_name);
     var meta = escHtml(metaParts.join(' \u2022 ') || (post.tag || ''));
     var tag = post.tag ? '<div class="poster-tag">' + escHtml(post.tag) + '</div>' : '';
+    var srcBadge = srcCount > 1 ? '<div class="poster-src-badge">' + srcCount + ' src</div>' : '';
     var img = post.image
       ? '<img loading="lazy" decoding="async" src="' + escHtml(post.image) + '" data-orig="' + escHtml(post.image) + '" referrerpolicy="no-referrer" onerror="window.__monuImgErr(this)" />'
       : '';
@@ -1661,7 +1689,7 @@ button, input {
       '<div class="poster-card" data-focus="card" ' + idxAttr + '>' +
       '  <div class="poster-art">' +
       '    <div class="poster-fallback">' + safeTitle + '</div>' +
-      img + tag + prog +
+      img + tag + srcBadge + prog +
       '  </div>' +
       '  <div class="poster-info">' +
       '    <div class="poster-title">' + safeTitle + '</div>' +
@@ -1672,6 +1700,109 @@ button, input {
 
   function provKey(prov) {
     return (prov.author || '') + '::' + (prov.value || '');
+  }
+
+  // Normalize movie/series titles so duplicates across providers merge cleanly into ONE card!
+  function normalizeTitleInfo(rawTitle) {
+    var s = String(rawTitle || '').trim();
+    var yearMatch = s.match(/\b(19\d\d|20\d\d)\b/);
+    var year = yearMatch ? yearMatch[1] : '';
+    // Keep season number distinct so Season 1 & Season 2 stay separate cards
+    var seasonMatch = s.match(/\b(?:season|s)\s*0*(\d{1,2})\b/i);
+    var season = seasonMatch ? ('s' + seasonMatch[1]) : '';
+    var clean = s
+      .toLowerCase()
+      .replace(/\[[^\]]*\]/g, ' ')
+      .replace(/\([^)]*\)/g, ' ')
+      .replace(/\b(19\d\d|20\d\d)\b/g, ' ')
+      .replace(/\b(4k|2160p|1440p|1080p|720p|480p|360p|uhd|fhd|hd|sd|hdr|hdr10|dv|dolby|atmos|hdrip|web[\s\-]?dl|webrip|bluray|bdrip|dvdrip|brrip|hdtv|camrip|hdcam|hdts|hevc|x264|x265|h264|h265|10bit|8bit|aac|ac3|ddp?5\.?1|esub|esubs|msub|msubs|subtitles?|dual[\s\-]?audio|multi[\s\-]?audio|hindi|english|tamil|telugu|malayalam|kannada|bengali|punjabi|marathi|dubbed|org|original|uncut|unrated|extended|full[\s\-]?movie|watch[\s\-]?online|free|download|complete|all[\s\-]?episodes|hq|pre[\s\-]?dvd|season\s*\d+|s\d+\s*e\d+|s\d+)\b/gi, ' ')
+      .replace(/[:\-_.,!?'"|\/\\+&~*#]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!clean) clean = s.toLowerCase().replace(/\s+/g, ' ').trim();
+    return {
+      key: clean + (season ? ('|' + season) : '') + (year ? ('|' + year) : ''),
+      base: clean + (season ? ('|' + season) : ''),
+      year: year,
+      season: season,
+      displayTitle: s
+        .replace(/\[[^\]]*\]/g, '')
+        .replace(/\(\s*(?:4k|2160p|1080p|720p|480p|hindi|english|dual\s*audio|web-dl|bluray|hdrip)[^)]*\)/gi, '')
+        .replace(/\b(4k|2160p|1440p|1080p|720p|480p|360p|hdrip|web[\s\-]?dl|webrip|bluray|bdrip|dvdrip|brrip|hdtv|camrip|hdcam|hdts|hevc|x264|x265|10bit|esubs?|msubs?|dual[\s\-]?audio|multi[\s\-]?audio)\b/gi, '')
+        .replace(/\s+/g, ' ')
+        .replace(/[\-\|:,\s]+$/, '')
+        .trim() || s
+    };
+  }
+
+  function isSeriesLike(post, catTitle) {
+    var txt = (String(catTitle || '') + ' ' + String((post && post.title) || '') + ' ' + String((post && post.tag) || '')).toLowerCase();
+    return /\b(series|web\s*series|tv\s*show|shows?|season\s*\d+|s\d{1,2}|episode|episodes|drama|anime|netflix|prime|hotstar|zee5|sonyliv)\b/.test(txt);
+  }
+
+  function addSourceToGroup(group, post, prov) {
+    if (!group.sources) group.sources = [];
+    var sk = provKey(prov) + '::' + (post.link || post.title);
+    for (var i = 0; i < group.sources.length; i++) {
+      if (group.sources[i]._sk === sk) return;
+    }
+    group.sources.push({
+      _sk: sk,
+      provider: prov,
+      link: post.link,
+      title: post.title,
+      image: post.image || '',
+      year: post.year || '',
+      rating: post.rating || '',
+      tag: post.tag || ''
+    });
+    if (!group.image && post.image) group.image = post.image;
+    if (!group.year && post.year) group.year = post.year;
+    if (!group.rating && post.rating) group.rating = post.rating;
+    if (!group.tag && post.tag) group.tag = post.tag;
+  }
+
+  // Merges duplicate titles into ONE card containing all matching provider sources
+  function mergePostsList(entries) {
+    var out = [];
+    var byKey = {};
+    var byBase = {};
+    for (var i = 0; i < entries.length; i++) {
+      var post = entries[i].post;
+      var prov = entries[i].provider;
+      if (!post || !post.title) continue;
+      var info = normalizeTitleInfo(post.title);
+      var group = byKey[info.key];
+      // If one entry lacks a year and another has the exact same normalized title, merge them too!
+      if (!group && byBase[info.base]) {
+        var cand = byBase[info.base];
+        if (!info.year || !cand.year || info.year === cand.year) {
+          group = cand;
+        }
+      }
+      if (!group) {
+        group = {
+          dedupeKey: info.key,
+          title: info.displayTitle || post.title,
+          link: post.link,
+          image: post.image || '',
+          year: post.year || info.year || '',
+          rating: post.rating || '',
+          tag: post.tag || '',
+          description: post.description || '',
+          catTitle: entries[i].catTitle || '',
+          isSeries: isSeriesLike(post, entries[i].catTitle),
+          provider: prov,
+          sources: []
+        };
+        byKey[info.key] = group;
+        if (!byBase[info.base]) byBase[info.base] = group;
+        out.push(group);
+      }
+      if (!group.isSeries && isSeriesLike(post, entries[i].catTitle)) group.isSeries = true;
+      addSourceToGroup(group, post, prov);
+    }
+    return out;
   }
 
   function rebuildHomeFromCache() {
@@ -1689,38 +1820,106 @@ button, input {
     var genres = [];
     var seenGenres = {};
 
-    for (var i = 0; i < targets.length; i++) {
-      var p = targets[i];
-      var cached = providerCache[provKey(p)];
-      if (!cached) continue;
-      for (var c = 0; c < cached.catalog.length; c++) {
-        var cat = cached.catalog[c];
-        var posts = cached.rows[c] || [];
-        if (posts.length === 0 && !homeData.loading) continue;
-        // Low-RAM TV optimization: in All-Providers mode show top 2 rows per provider (click provider tab for ALL rows!)
-        if (state.homeScope === 'all' && c >= 2) continue;
-        sections.push({
-          title: state.homeScope === 'all' ? (cat.title + ' \u2022 ' + (p.display_name || p.value)) : cat.title,
-          rawTitle: cat.title,
-          filter: cat.filter,
-          provider: p,
-          posts: posts.slice(0, 12) // Cap tiles per row on Home for smooth TV scrolling (See All shows everything!)
-        });
-        if (c === 0 && posts.length > 0) {
-          heroes.push({ post: posts[0], provider: p });
+    if (state.homeScope === 'all') {
+      // Collect every loaded post across providers and merge duplicates into ONE card per movie/series!
+      var flatEntries = [];
+      for (var i = 0; i < targets.length; i++) {
+        var p = targets[i];
+        var cached = providerCache[provKey(p)];
+        if (!cached) continue;
+        for (var c = 0; c < Math.min(cached.catalog.length, 2); c++) {
+          var cat = cached.catalog[c];
+          var posts = cached.rows[c] || [];
+          for (var j = 0; j < posts.length; j++) {
+            flatEntries.push({ post: posts[j], provider: p, catTitle: cat.title || '' });
+          }
         }
-      }
-      if (state.homeScope !== 'all') {
-        genres = cached.genres || [];
-      } else {
         var gs = cached.genres || [];
-        for (var g = 0; g < Math.min(gs.length, 4); g++) {
-          var gk = gs[g].title.toLowerCase();
-          if (!seenGenres[gk]) {
+        for (var g = 0; g < Math.min(gs.length, 3); g++) {
+          var gk = String(gs[g].title || '').toLowerCase();
+          if (gk && !seenGenres[gk]) {
             seenGenres[gk] = 1;
             genres.push({ title: gs[g].title, filter: gs[g].filter, provider: p });
           }
         }
+      }
+
+      var merged = mergePostsList(flatEntries);
+      // Prioritize items available on multiple providers (most popular / latest!)
+      var trending = merged.slice().sort(function (a, b) {
+        return (b.sources.length - a.sources.length);
+      });
+      var movies = [];
+      var series = [];
+      for (var m = 0; m < merged.length; m++) {
+        if (merged[m].isSeries) series.push(merged[m]);
+        else movies.push(merged[m]);
+      }
+
+      if (trending.length > 0) {
+        sections.push({
+          title: 'Trending & Latest (' + trending.length + ' unique)',
+          rawTitle: 'Trending & Latest',
+          filter: '',
+          provider: trending[0].provider,
+          posts: trending.slice(0, 18),
+          isMerged: true
+        });
+      }
+      if (movies.length > 0) {
+        sections.push({
+          title: 'Movies',
+          rawTitle: 'Movies',
+          filter: '',
+          provider: movies[0].provider,
+          posts: movies.slice(0, 18),
+          isMerged: true
+        });
+      }
+      if (series.length > 0) {
+        sections.push({
+          title: 'Web Series & Shows',
+          rawTitle: 'Web Series & Shows',
+          filter: '',
+          provider: series[0].provider,
+          posts: series.slice(0, 18),
+          isMerged: true
+        });
+      }
+      // Hero banners use top unique multi-source titles with posters!
+      for (var h = 0; h < trending.length && heroes.length < 6; h++) {
+        if (trending[h].image) {
+          heroes.push({ post: trending[h], provider: trending[h].provider });
+        }
+      }
+      if (heroes.length === 0 && trending.length > 0) {
+        heroes.push({ post: trending[0], provider: trending[0].provider });
+      }
+    } else {
+      // Single provider tab: show its own catalog rows cleanly (deduplicated within each row)
+      var sp = targets[0];
+      var sc = providerCache[provKey(sp)];
+      if (sc) {
+        for (var k = 0; k < sc.catalog.length; k++) {
+          var scat = sc.catalog[k];
+          var spPosts = sc.rows[k] || [];
+          if (spPosts.length === 0) continue;
+          var dedupRow = mergePostsList(spPosts.map(function (x) {
+            return { post: x, provider: sp, catTitle: scat.title || '' };
+          }));
+          sections.push({
+            title: scat.title,
+            rawTitle: scat.title,
+            filter: scat.filter,
+            provider: sp,
+            posts: dedupRow.slice(0, 18),
+            isMerged: false
+          });
+          if (heroes.length < 4 && dedupRow[0]) {
+            heroes.push({ post: dedupRow[0], provider: sp });
+          }
+        }
+        genres = sc.genres || [];
       }
     }
 
@@ -1730,9 +1929,10 @@ button, input {
     if (homeData.heroIdx >= heroes.length) homeData.heroIdx = 0;
   }
 
-  function fetchMissingRows(prov, entry, targetIsSingle, onUpdate) {
+  function fetchMissingRows(prov, entry, targetIsSingle, sessionId, onUpdate) {
     var catalog = entry.catalog || [];
-    var maxRows = targetIsSingle ? catalog.length : Math.min(catalog.length, 2);
+    // Cap rows cleanly so provider tabs load FAST instead of spinning for 80 seconds!
+    var maxRows = targetIsSingle ? Math.min(catalog.length, 6) : Math.min(catalog.length, 2);
     var todo = [];
     for (var i = 0; i < maxRows; i++) {
       if (!entry.rows[i] || entry.rows[i].length === 0) todo.push(i);
@@ -1748,9 +1948,11 @@ button, input {
     var lastRowErr = '';
     var nextPtr = 0;
     var active = 0;
-    var MAX_ROW_CONC = 2;
+    // Keep socket usage LOW so localhost:8787 never hits Chromium's 6-connection limit!
+    var MAX_ROW_CONC = targetIsSingle ? 2 : 1;
 
     function finishOne(failed, errMsg) {
+      if (homeData._session !== sessionId) return;
       doneCount++;
       if (failed) { rowErrs++; lastRowErr = errMsg || 'timeout'; }
       if (doneCount >= todo.length) {
@@ -1767,19 +1969,21 @@ button, input {
     }
 
     function pump() {
+      if (homeData._session !== sessionId) return;
       while (active < MAX_ROW_CONC && nextPtr < todo.length) {
         (function (idx) {
           active++;
           var settled = false;
-          // Hard 16s watchdog so no hung row can ever keep a provider tab spinning forever!
+          var reqXhr = null;
           var wd = setTimeout(function () {
             if (settled) return;
             settled = true;
+            if (reqXhr) { try { reqXhr.abort(); } catch (e) {} }
             active--;
             if (!entry.rows[idx]) entry.rows[idx] = [];
             finishOne(true, 'Row timed out');
-          }, 16000);
-          apiCallProvider(prov, 'posts', 'getPosts', {
+          }, 12000);
+          reqXhr = apiCallProvider(prov, 'posts', 'getPosts', {
             filter: catalog[idx].filter,
             page: 1,
             providerValue: prov.value
@@ -1795,39 +1999,41 @@ button, input {
               entry.rows[idx] = Array.isArray(posts) ? posts : [];
               finishOne(false, '');
             }
-          });
+          }, 12000);
+          trackHomeXhr(reqXhr);
         })(todo[nextPtr++]);
       }
     }
     pump();
   }
 
-  function loadProviderIntoCache(prov, force, onUpdate) {
+  function loadProviderIntoCache(prov, force, sessionId, onUpdate) {
     var pk = provKey(prov);
     var existing = providerCache[pk];
     var targetIsSingle = state.homeScope !== 'all';
 
-    // CRITICAL FIX: NEVER wipe already-loaded rows when upgrading from All-Providers to a single provider tab!
     if (!force && existing && (Date.now() - existing.time) < CACHE_TTL_MS && existing.catalog.length > 0) {
       if (targetIsSingle && !existing.fullLoaded) {
-        return fetchMissingRows(prov, existing, true, onUpdate);
+        return fetchMissingRows(prov, existing, true, sessionId, onUpdate);
       }
       return onUpdate(false);
     }
 
     var catSettled = false;
+    var catXhr = null;
     var catWatchdog = setTimeout(function () {
-      if (catSettled) return;
+      if (catSettled || homeData._session !== sessionId) return;
       catSettled = true;
+      if (catXhr) { try { catXhr.abort(); } catch (e) {} }
       if (!providerCache[pk]) {
         providerCache[pk] = { time: Date.now(), catalog: [], genres: [], rows: {}, error: 'Catalog request timed out', fullLoaded: false };
       }
       if (state.homeScope === pk) homeData.error = 'Catalog request timed out';
       onUpdate(false);
-    }, 15000);
+    }, 10000);
 
-    apiCallProvider(prov, 'catalog', null, {}, function (err, catRes) {
-      if (catSettled) return;
+    catXhr = apiCallProvider(prov, 'catalog', null, {}, function (err, catRes) {
+      if (catSettled || homeData._session !== sessionId) return;
       catSettled = true;
       clearTimeout(catWatchdog);
       if (err) {
@@ -1844,11 +2050,15 @@ button, input {
         if (state.homeScope === pk) homeData.error = 'Provider returned an empty catalog.';
         return onUpdate(false);
       }
-      fetchMissingRows(prov, entry, targetIsSingle, onUpdate);
-    });
+      fetchMissingRows(prov, entry, targetIsSingle, sessionId, onUpdate);
+    }, 10000);
+    trackHomeXhr(catXhr);
   }
 
   function loadHomeData(force) {
+    // CRITICAL FIX: Immediately abort stale in-flight XHRs so switching provider tabs NEVER starves sockets!
+    abortHomeXhrs();
+
     var all = getAllProviders().filter(function (p) { return !p.disabled; });
     var targets = state.homeScope === 'all'
       ? all
@@ -1872,9 +2082,13 @@ button, input {
       }
     }
 
+    var loadSession = (homeData._session || 0) + 1;
+    homeData._session = loadSession;
+
     rebuildHomeFromCache();
     if (needFetch.length === 0) {
       homeData.loading = false;
+      homeData.pending = 0;
       if (state.screen === 'home') renderHome();
       return;
     }
@@ -1883,38 +2097,49 @@ button, input {
     homeData.pending = needFetch.length;
     if (state.screen === 'home') renderHome();
 
-    var loadSession = (homeData._session || 0) + 1;
-    homeData._session = loadSession;
     var renderTimer = null;
-    var scheduleRender = function () {
+    var hasRenderedOnce = homeData.sections.length > 0;
+    var scheduleRender = function (immediate) {
+      if (immediate && !hasRenderedOnce) {
+        hasRenderedOnce = true;
+        if (renderTimer) { clearTimeout(renderTimer); renderTimer = null; }
+        if (homeData._session !== loadSession) return;
+        rebuildHomeFromCache();
+        if (state.screen === 'home') renderHome(true);
+        return;
+      }
       if (renderTimer) return;
       renderTimer = setTimeout(function () {
         renderTimer = null;
         if (homeData._session !== loadSession) return;
+        hasRenderedOnce = true;
         rebuildHomeFromCache();
-        if (state.screen === 'home') renderHome();
-      }, 150);
+        if (state.screen === 'home') renderHome(true);
+      }, 450);
     };
 
-    // Low-RAM TV optimization: load at most 2 providers concurrently instead of slamming TV CPU/RAM/Wi-Fi!
     var queueIdx = 0;
     var activeWorkers = 0;
-    var MAX_CONC = 2;
+    var MAX_CONC = state.homeScope === 'all' ? 2 : 1;
     function startNextWorker() {
+      if (homeData._session !== loadSession) return;
       while (activeWorkers < MAX_CONC && queueIdx < needFetch.length) {
         (function (prov) {
           activeWorkers++;
           var finished = false;
-          loadProviderIntoCache(prov, force, function (stillMore) {
+          loadProviderIntoCache(prov, force, loadSession, function (stillMore) {
             if (homeData._session !== loadSession) return;
             if (!stillMore && !finished) {
               finished = true;
               activeWorkers--;
               homeData.pending--;
-              if (homeData.pending <= 0) homeData.loading = false;
+              if (homeData.pending <= 0) {
+                homeData.loading = false;
+                scheduleRender(true);
+              }
               startNextWorker();
             }
-            scheduleRender();
+            scheduleRender(!hasRenderedOnce);
           });
         })(needFetch[queueIdx++]);
       }
@@ -1922,8 +2147,13 @@ button, input {
     startNextWorker();
   }
 
-  function renderHome() {
+  function renderHome(preserveScroll) {
     var main = document.getElementById('main');
+    var prevScrollTop = preserveScroll ? main.scrollTop : 0;
+    var prevFocusPscope = focusedEl && focusedEl.getAttribute ? focusedEl.getAttribute('data-pscope') : null;
+    var prevCardKey = focusedEl && focusedEl.getAttribute ? focusedEl.getAttribute('data-card-key') : null;
+    var prevHeroId = focusedEl && focusedEl.id ? focusedEl.id : null;
+
     var all = getAllProviders().filter(function (p) { return !p.disabled; });
     var activeLabel = 'All Providers (' + all.length + ')';
     if (state.homeScope !== 'all') {
@@ -1941,7 +2171,7 @@ button, input {
       '  </div>' +
       '</div>';
 
-    // Provider Filter Chips (All Providers + every enabled built-in & custom provider!)
+    // Provider Filter Chips
     html += '<div class="chips" style="padding-bottom:10px;">';
     html += '<div class="chip ' + (state.homeScope === 'all' ? 'active' : '') + '" data-focus="pscope" data-pscope="all">All Providers</div>';
     for (var pi = 0; pi < all.length; pi++) {
@@ -1954,13 +2184,17 @@ button, input {
     if (heroEntry && heroEntry.post) {
       var h = heroEntry.post;
       var hp = heroEntry.provider;
+      var hSrcCount = (h.sources && h.sources.length) ? h.sources.length : 1;
+      var heroBadgeTxt = hSrcCount > 1
+        ? ('Featured \u2022 ' + hSrcCount + ' Providers')
+        : ('Featured \u2022 ' + (hp.display_name || hp.value));
       var heroMeta = [h.year, h.rating ? ('\u2605 ' + h.rating) : '', h.tag].filter(Boolean).join('  \u2022  ');
       html += '' +
         '<div class="hero">' +
         '  <div class="hero-bg" style="background-image:url(\'' + escHtml(h.image || '') + '\'), url(\'' + escHtml(h.image ? (SERVICE_URL + '/proxy?url=' + encodeURIComponent(h.image)) : '') + '\');"></div>' +
         '  <div class="hero-vignette"></div>' +
         '  <div class="hero-content">' +
-        '    <div class="hero-badge">Featured \u2022 ' + escHtml(hp.display_name || hp.value) + '</div>' +
+        '    <div class="hero-badge">' + escHtml(heroBadgeTxt) + '</div>' +
         '    <div class="hero-title">' + escHtml(h.title) + '</div>' +
         (heroMeta ? '<div class="hero-meta">' + escHtml(heroMeta) + '</div>' : '') +
         (h.description ? '<div class="hero-desc">' + escHtml(h.description) + '</div>' : '') +
@@ -1972,7 +2206,7 @@ button, input {
         '  </div>' +
         '</div>';
     } else if (homeData.loading) {
-      html += '<div class="empty-state"><div class="spinner" style="margin:0 auto 14px auto;"></div>Loading movies, series & live streams across providers...</div>';
+      html += '<div class="empty-state"><div class="spinner" style="margin:0 auto 16px auto;"></div>Loading titles from ' + escHtml(activeLabel) + '...</div>';
     }
 
     if (homeData.genres && homeData.genres.length > 0) {
@@ -1983,7 +2217,7 @@ button, input {
       html += '</div>';
     }
 
-    // Continue Watching Row (Movies & Series Episodes!)
+    // Continue Watching Row
     if (state.history.length > 0) {
       html += '<div class="section"><div class="section-head"><div class="section-title">Continue Watching</div></div><div class="row-scroll">';
       for (var cw = 0; cw < Math.min(state.history.length, 14); cw++) {
@@ -1994,7 +2228,7 @@ button, input {
           title: hItem.title + (hItem.epTitle ? (' \u2022 ' + hItem.epTitle) : ''),
           image: hItem.image,
           tag: resumeTag
-        }, hItem.provider, 'data-hist-idx="' + cw + '"', pct);
+        }, hItem.provider, 'data-hist-idx="' + cw + '" data-card-key="hist:' + cw + '"', pct);
       }
       html += '</div></div>';
     }
@@ -2006,11 +2240,12 @@ button, input {
       html += '<div class="section">' +
         '<div class="section-head">' +
         '  <div class="section-title">' + escHtml(sec.title) + '</div>' +
-        '  <button class="btn btn-sm" data-focus="btn" data-more-idx="' + s + '">See All</button>' +
+        (sec.filter ? ('  <button class="btn btn-sm" data-focus="btn" data-more-idx="' + s + '">See All</button>') : '') +
         '</div>' +
         '<div class="row-scroll">';
       for (var pIdx = 0; pIdx < posts.length; pIdx++) {
-        html += makeCardHtml(posts[pIdx], sec.provider, 'data-sec="' + s + '" data-pidx="' + pIdx + '"', 0);
+        var cKey = escHtml(posts[pIdx].dedupeKey || (s + ':' + pIdx));
+        html += makeCardHtml(posts[pIdx], sec.provider, 'data-sec="' + s + '" data-pidx="' + pIdx + '" data-card-key="' + cKey + '"', 0);
       }
       html += '</div></div>';
     }
@@ -2018,27 +2253,45 @@ button, input {
     if (!homeData.loading && homeData.sections.length === 0) {
       if (all.length === 0) {
         html += '<div class="empty-state" style="padding:70px 40px;">' +
-          '<div style="font-size:28px;font-weight:800;color:#fff;margin-bottom:10px;">Welcome to Monu</div>' +
-          '<div style="font-size:16px;color:var(--muted);max-width:560px;margin:0 auto 24px auto;line-height:1.5;">' +
+          '<div style="font-size:32px;font-weight:800;color:#fff;margin-bottom:12px;">Welcome to Monu</div>' +
+          '<div style="font-size:18px;color:var(--muted);max-width:620px;margin:0 auto 26px auto;line-height:1.5;">' +
           'No providers installed yet. Add any Vega-compatible provider repository to start browsing and playing movies &amp; series.' +
           '</div>' +
           '<button class="btn btn-primary" data-focus="btn" id="btn-home-prov">Add Provider Repository</button>' +
           '</div>';
       } else {
         html += '<div class="empty-state">' +
-          '<div style="font-size:20px;color:#fff;margin-bottom:8px;">No titles loaded for ' + escHtml(activeLabel) + '</div>' +
-          (homeData.error ? '<div style="font-size:13px;color:var(--warn);max-width:680px;margin:0 auto 18px auto;">' + escHtml(homeData.error) + '</div>' : '') +
+          '<div style="font-size:24px;color:#fff;margin-bottom:10px;">No titles loaded for ' + escHtml(activeLabel) + '</div>' +
+          (homeData.error ? '<div style="font-size:15px;color:var(--warn);max-width:740px;margin:0 auto 20px auto;">' + escHtml(homeData.error) + '</div>' : '') +
           '<button class="btn btn-primary" data-focus="btn" id="btn-home-retry">Retry</button>' +
           '<button class="btn" data-focus="btn" id="btn-home-prov">Manage Providers</button>' +
           '</div>';
       }
     } else if (homeData.loading && homeData.sections.length > 0) {
-      html += '<div style="text-align:center;color:var(--muted);padding:12px 0;font-size:13px;">Loading more providers...</div>';
+      html += '<div style="text-align:center;color:var(--muted);padding:14px 0;font-size:15px;">Syncing remaining providers...</div>';
     }
 
     main.innerHTML = html;
+    if (preserveScroll) main.scrollTop = prevScrollTop;
     bindHomeStatic();
-    ensureFocus();
+
+    // Restore exact focus cleanly after background re-render!
+    var restoreEl = null;
+    if (prevFocusPscope) {
+      var chips = document.querySelectorAll('[data-pscope]');
+      for (var rc = 0; rc < chips.length; rc++) {
+        if (chips[rc].getAttribute('data-pscope') === prevFocusPscope) { restoreEl = chips[rc]; break; }
+      }
+    } else if (prevCardKey) {
+      var cards = document.querySelectorAll('[data-card-key]');
+      for (var rk = 0; rk < cards.length; rk++) {
+        if (cards[rk].getAttribute('data-card-key') === prevCardKey) { restoreEl = cards[rk]; break; }
+      }
+    } else if (prevHeroId) {
+      restoreEl = document.getElementById(prevHeroId);
+    }
+    if (restoreEl) setFocus(restoreEl);
+    else ensureFocus();
   }
 
   function bindHomeStatic() {
@@ -2120,7 +2373,7 @@ button, input {
         var pi = parseInt(this.getAttribute('data-pidx'), 10);
         var sec = homeData.sections[si];
         var post = sec && sec.posts[pi];
-        if (post) openInfo(post, sec.provider, false);
+        if (post) openInfo(post, post.provider || sec.provider, false);
       };
     }
   }
@@ -2273,6 +2526,7 @@ button, input {
       ? getAllProviders().filter(function (p) { return !p.disabled; })
       : [state.activeProvider];
     state.searchResults = [];
+    var flatResults = [];
     var pending = targets.length;
     targets.forEach(function (prov) {
       apiCallProvider(prov, 'posts', 'getSearchPosts', {
@@ -2282,12 +2536,19 @@ button, input {
       }, function (err, posts) {
         if (!err && Array.isArray(posts)) {
           for (var i = 0; i < posts.length; i++) {
-            state.searchResults.push({ post: posts[i], provider: prov });
+            flatResults.push({ post: posts[i], provider: prov, catTitle: '' });
           }
         }
         pending--;
         if (pending === 0) {
-          showToast('Found ' + state.searchResults.length + ' results');
+          var mergedRes = state.searchAll ? mergePostsList(flatResults) : flatResults.map(function (x) {
+            x.post.provider = x.provider;
+            return x.post;
+          });
+          state.searchResults = mergedRes.map(function (m) {
+            return { post: m, provider: m.provider || state.activeProvider };
+          });
+          showToast('Found ' + state.searchResults.length + ' unique results');
           renderSearch();
         }
       });
@@ -2603,7 +2864,7 @@ button, input {
       '  <div class="panel">' +
       '    <div class="panel-title">About & Credits</div>' +
       '    <div class="panel-desc" style="margin-bottom:0;">' +
-      '      <strong>Monu for TizenBrew</strong> v1.6.0<br/>' +
+      '      <strong>Monu for TizenBrew</strong> v1.7.0<br/>' +
       '      Unofficial modification of Vega.<br/>' +
       '      Based on Vega, developed by Vega Org and its contributors.<br/>' +
       '      Original project: https://github.com/vega-org/vega-app<br/>' +
@@ -2697,42 +2958,140 @@ button, input {
     return null;
   }
 
-  function openInfo(post, prov, autoPlayFirst) {
-    currentInfoPost = post;
-    currentInfo = prov;
+  function loadActiveSourceMeta(autoPlayFirst) {
+    var src = currentInfoSources[currentSourceIdx];
+    if (!src) return;
+    currentInfo = src.provider;
+    currentInfoPost = {
+      title: currentInfoPost.title || src.title,
+      link: src.link,
+      image: src.image || currentInfoPost.image,
+      year: src.year || currentInfoPost.year,
+      rating: src.rating || currentInfoPost.rating,
+      sources: currentInfoSources
+    };
     currentMeta = null;
     selectedQualityKey = null;
-    activeLayer = 'info';
-    var ov = document.getElementById('info-overlay');
-    ov.classList.remove('hidden');
-    ov.scrollTop = 0;
-    document.getElementById('info-bg').style.backgroundImage = 'url("' + escHtml(post.image || '') + '")';
-    document.getElementById('info-body').innerHTML = '' +
-      '<button class="btn btn-sm" data-focus="info" id="info-back">&#8592; Back</button>' +
-      '<div class="empty-state" style="margin-top:60px;"><div class="spinner" style="margin:0 auto 14px auto;"></div>Loading details for ' + escHtml(post.title) + '...</div>';
-    document.getElementById('info-back').onclick = closeInfo;
-    ensureFocus();
 
-    apiCallProvider(prov, 'meta', 'getMeta', { link: post.link, provider: prov.value }, function (err, meta) {
+    var mKey = provKey(src.provider) + '::' + src.link;
+    if (activeInfoXhr) { try { activeInfoXhr.abort(); } catch (e) {} activeInfoXhr = null; }
+
+    if (metaCache[mKey]) {
+      currentMeta = metaCache[mKey];
+      renderInfo();
+      if (autoPlayFirst && currentMeta.linkList && currentMeta.linkList[0] && currentMeta.linkList[0].directLinks && currentMeta.linkList[0].directLinks[0]) {
+        var cdl = currentMeta.linkList[0].directLinks[0];
+        playLink(cdl.link, cdl.type || currentMeta.type || 'movie', currentMeta.title);
+      }
+      return;
+    }
+
+    // If we already have multiple provider pills, show them immediately while this provider loads!
+    if (currentInfoSources.length > 1) {
+      renderInfoLoading(src);
+    } else {
+      document.getElementById('info-body').innerHTML = '' +
+        '<button class="btn btn-sm" data-focus="info" id="info-back">&#8592; Back</button>' +
+        '<div class="empty-state" style="margin-top:60px;"><div class="spinner" style="margin:0 auto 14px auto;"></div>Loading details from ' + escHtml(src.provider.display_name || src.provider.value) + '...</div>';
+      document.getElementById('info-back').onclick = closeInfo;
+      ensureFocus();
+    }
+
+    activeInfoXhr = apiCallProvider(src.provider, 'meta', 'getMeta', { link: src.link, provider: src.provider.value }, function (err, meta) {
+      activeInfoXhr = null;
       if (activeLayer !== 'info') return;
       if (err) {
-        document.getElementById('info-body').innerHTML = '' +
-          '<button class="btn btn-sm" data-focus="info" id="info-back">&#8592; Back</button>' +
-          '<div class="empty-state"><div style="font-size:22px;color:#fff;margin-bottom:8px;">Failed to load details</div>' +
-          '<div style="margin-bottom:18px;">' + escHtml(err.message) + '</div>' +
-          '<button class="btn btn-primary" data-focus="info" id="info-retry">Retry</button></div>';
-        document.getElementById('info-back').onclick = closeInfo;
-        document.getElementById('info-retry').onclick = function () { openInfo(post, prov, autoPlayFirst); };
-        ensureFocus();
+        renderInfoError(src, err.message, autoPlayFirst);
         return;
       }
+      metaCache[mKey] = meta;
       currentMeta = meta;
       renderInfo();
       if (autoPlayFirst && meta.linkList && meta.linkList[0]) {
         var dl = meta.linkList[0].directLinks;
         if (dl && dl[0]) playLink(dl[0].link, dl[0].type || meta.type || 'movie', meta.title);
       }
-    });
+    }, 18000);
+  }
+
+  function buildProviderPillsHtml() {
+    if (!currentInfoSources || currentInfoSources.length <= 1) return '';
+    var pHtml = '<div class="info-providers">' +
+      '<div class="info-providers-label">Select Provider (' + currentInfoSources.length + ' available)</div>' +
+      '<div class="info-prov-row">';
+    for (var i = 0; i < currentInfoSources.length; i++) {
+      var s = currentInfoSources[i];
+      pHtml += '<button class="chip ' + (i === currentSourceIdx ? 'active' : '') + '" data-focus="info" data-src-idx="' + i + '">' +
+        escHtml(s.provider.display_name || s.provider.value) +
+        '</button>';
+    }
+    pHtml += '</div></div>';
+    return pHtml;
+  }
+
+  function bindProviderPills() {
+    var btns = document.querySelectorAll('[data-src-idx]');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].onclick = function () {
+        var idx = parseInt(this.getAttribute('data-src-idx'), 10);
+        if (idx === currentSourceIdx && currentMeta) return;
+        currentSourceIdx = idx;
+        loadActiveSourceMeta(false);
+      };
+    }
+  }
+
+  function renderInfoLoading(src) {
+    document.getElementById('info-body').innerHTML = '' +
+      '<div style="margin-bottom:24px;"><button class="btn btn-sm" data-focus="info" id="info-back">&#8592; Back</button></div>' +
+      '<div class="info-head">' +
+      '  <div class="info-poster">' + (currentInfoPost.image ? '<img src="' + escHtml(currentInfoPost.image) + '" onerror="this.style.display=\'none\'" />' : '') + '</div>' +
+      '  <div class="info-meta-col">' +
+      '    <div class="info-title">' + escHtml(currentInfoPost.title) + '</div>' +
+      '    <div class="info-synopsis" style="color:var(--muted);">Loading details from ' + escHtml(src.provider.display_name || src.provider.value) + '...</div>' +
+      '  </div>' +
+      '</div>' +
+      buildProviderPillsHtml() +
+      '<div class="empty-state"><div class="spinner" style="margin:0 auto 14px auto;"></div>Fetching episodes &amp; links...</div>';
+    document.getElementById('info-back').onclick = closeInfo;
+    bindProviderPills();
+    ensureFocus();
+  }
+
+  function renderInfoError(src, errMsg, autoPlayFirst) {
+    document.getElementById('info-body').innerHTML = '' +
+      '<div style="margin-bottom:24px;"><button class="btn btn-sm" data-focus="info" id="info-back">&#8592; Back</button></div>' +
+      '<div class="info-title" style="margin-bottom:18px;">' + escHtml(currentInfoPost.title) + '</div>' +
+      buildProviderPillsHtml() +
+      '<div class="empty-state"><div style="font-size:24px;color:#fff;margin-bottom:10px;">Failed to load from ' + escHtml(src.provider.display_name || src.provider.value) + '</div>' +
+      '<div style="margin-bottom:20px;color:var(--warn);">' + escHtml(errMsg) + (currentInfoSources.length > 1 ? '<br/>Try another provider above!' : '') + '</div>' +
+      '<button class="btn btn-primary" data-focus="info" id="info-retry">Retry</button></div>';
+    document.getElementById('info-back').onclick = closeInfo;
+    document.getElementById('info-retry').onclick = function () { loadActiveSourceMeta(autoPlayFirst); };
+    bindProviderPills();
+    ensureFocus();
+  }
+
+  function openInfo(post, prov, autoPlayFirst) {
+    currentInfoPost = post;
+    currentInfoSources = (post.sources && post.sources.length > 0)
+      ? post.sources.slice()
+      : [{ provider: prov, link: post.link, title: post.title, image: post.image || '', year: post.year || '', rating: post.rating || '', tag: post.tag || '' }];
+    currentSourceIdx = 0;
+    if (prov) {
+      for (var si = 0; si < currentInfoSources.length; si++) {
+        if (provKey(currentInfoSources[si].provider) === provKey(prov)) {
+          currentSourceIdx = si;
+          break;
+        }
+      }
+    }
+    activeLayer = 'info';
+    var ov = document.getElementById('info-overlay');
+    ov.classList.remove('hidden');
+    ov.scrollTop = 0;
+    document.getElementById('info-bg').style.backgroundImage = 'url("' + escHtml(post.image || '') + '")';
+    loadActiveSourceMeta(autoPlayFirst);
   }
 
   function detectQualityBucket(lk) {
@@ -2776,7 +3135,8 @@ button, input {
       '      <button class="btn" data-focus="info" id="info-wl">' + (saved ? '&#9733; In Watchlist' : '&#9734; Add Watchlist') + '</button>' +
       '    </div>' +
       '  </div>' +
-      '</div>';
+      '</div>' +
+      buildProviderPillsHtml();
 
     var links = m.linkList || [];
     var qualityGroups = [];
@@ -2849,6 +3209,7 @@ button, input {
 
     document.getElementById('info-body').innerHTML = html;
     document.getElementById('info-back').onclick = closeInfo;
+    bindProviderPills();
     var qBtn = document.getElementById('info-quality-btn');
     if (qBtn) {
       qBtn.onclick = function () {
@@ -2965,6 +3326,7 @@ button, input {
   }
 
   function closeInfo() {
+    if (activeInfoXhr) { try { activeInfoXhr.abort(); } catch (e) {} activeInfoXhr = null; }
     document.getElementById('info-overlay').classList.add('hidden');
     activeLayer = 'main';
     if (focusMemory[state.screen]) setFocus(focusMemory[state.screen]);
@@ -3159,7 +3521,7 @@ button, input {
         if (!player.open || player.streams[player.streamIndex] !== st) return;
         if (HlsLib && HlsLib.isSupported()) {
           document.getElementById('p-mode-pill').textContent = 'HLS.js' + (resolved.proxied ? '+Proxy' : '');
-          var hls = new HlsLib({ enableWorker: true, maxBufferLength: 30, backBufferLength: 30 });
+          var hls = new HlsLib({ enableWorker: false, maxBufferLength: 20, maxMaxBufferLength: 40, backBufferLength: 10 });
           player.hlsInst = hls;
           hls.loadSource(resolved.url);
           hls.attachMedia(video);
@@ -3225,6 +3587,7 @@ button, input {
 
   function loadStreamAt(idx, forceProxy, seekTo) {
     cancelAutoNext();
+    if (activeProbeXhr) { try { activeProbeXhr.abort(); } catch (e) {} activeProbeXhr = null; }
     player.streamIndex = idx;
     var st = player.streams[idx];
     if (!st) return;
@@ -3237,10 +3600,12 @@ button, input {
       if (st.headers && Object.keys(st.headers).length > 0) {
         probeUrl += '&headers=' + encodeURIComponent(JSON.stringify(st.headers));
       }
-      xhrJson('GET', probeUrl, null, function (err, info) {
+      activeProbeXhr = xhrJson('GET', probeUrl, null, function (err, info) {
+        activeProbeXhr = null;
+        if (!player.open || player.streams[player.streamIndex] !== st) return;
         var detected = (!err && info && info.format && info.format !== 'unknown') ? info.format : 'mp4';
         startStreamEngine(st, detected, forceProxy, seekTo);
-      });
+      }, 5500);
       return;
     }
     startStreamEngine(st, fmt, forceProxy, seekTo);
@@ -3508,8 +3873,9 @@ button, input {
   }
 
   function closePlayer() {
-    // Cancel any in-flight getStream request immediately so it never pops up later!
+    // Cancel any in-flight getStream / probe request immediately so it never pops up later!
     playRequestId++;
+    if (activeProbeXhr) { try { activeProbeXhr.abort(); } catch (e) {} activeProbeXhr = null; }
     player.resolving = false;
     scrubState.active = false;
     document.getElementById('player-resolving').classList.add('hidden');
@@ -3608,24 +3974,17 @@ button, input {
       var errCodeLabel = mErr
         ? (mErr.code === 2 ? 'Network error' : (mErr.code === 3 ? 'Decode/codec error' : (mErr.code === 4 ? 'Format not supported' : 'Media error ' + mErr.code)))
         : 'Stream error';
-      // 1) Auto-retry via local proxy once if direct playback fails!
+      // 1) Auto-retry via local proxy once (keeping the SAME detected format!) if direct playback fails!
       if (!player.useProxy && state.settings.proxyMode === 'auto' && !player.fallbackTried[key]) {
         player.fallbackTried[key] = true;
         showToast('Direct failed (' + errCodeLabel + '), retrying via Proxy...');
-        loadStreamAt(player.streamIndex, true, video.currentTime || player.resumeAt);
+        startStreamEngine(st, player.detectedFmt || 'mp4', true, video.currentTime || player.resumeAt);
         return;
       }
-      // 2) Try HLS.js mode once if not already tried!
-      if (player.detectedFmt !== 'hls' && !player.fallbackTried['hls:' + player.streamIndex]) {
-        player.fallbackTried['hls:' + player.streamIndex] = true;
-        showToast('Trying HLS stream engine...');
-        startStreamEngine(st, 'hls', true, video.currentTime || player.resumeAt);
-        return;
-      }
-      // 3) Try Samsung AVPlay hardware decoder on TV if available!
+      // 2) Try Samsung AVPlay hardware decoder on TV if available! (NEVER send MP4/MKV through /hls!)
       if (window.webapis && window.webapis.avplay && !player.fallbackTried['avplay:' + player.streamIndex]) {
         player.fallbackTried['avplay:' + player.streamIndex] = true;
-        var resolvedAv = buildPlayableUrl(st, true, player.detectedFmt);
+        var resolvedAv = buildPlayableUrl(st, player.useProxy, player.detectedFmt);
         showToast('Trying Samsung AVPlay decoder...');
         player.useAvplay = true;
         video.classList.add('hidden');
@@ -3678,9 +4037,11 @@ button, input {
     document.getElementById('p-back').onclick = closePlayer;
     document.getElementById('btn-err-back').onclick = closePlayer;
     document.getElementById('btn-retry-proxy').onclick = function () {
+      player.fallbackTried = {};
       loadStreamAt(player.streamIndex, true, video.currentTime || player.resumeAt);
     };
     document.getElementById('p-proxy').onclick = function () {
+      player.fallbackTried = {};
       loadStreamAt(player.streamIndex, !player.useProxy, video.currentTime);
       showToast(player.useProxy ? 'Switched to Local Proxy' : 'Switched to Direct Stream');
     };

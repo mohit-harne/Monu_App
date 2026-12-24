@@ -33,7 +33,7 @@
     return;
   }
 
-  var SERVICE_VERSION = '1.6.0';
+  var SERVICE_VERSION = '1.7.0';
   var MONU_REPO = 'mohit-harne/Monu_App';
   var DEFAULT_PORTS = [8787, 8788, 8789, 8790];
   var activePort = 8787;
@@ -2332,13 +2332,21 @@
       var probeHeaders = query.headers ? safeJsonParse(query.headers, {}) : {};
       var pReqHdr = cloneHeaders(probeHeaders);
       pReqHdr['Range'] = 'bytes=0-1023';
+      var probeAborted = false;
+      res.on('close', function () {
+        if (!res.finished && !res.writableEnded) probeAborted = true;
+      });
       httpRequest({
         url: probeUrl,
         method: 'GET',
         headers: pReqHdr,
         rawStream: true,
-        timeout: 10000
+        timeout: 5500
       }, function (err, up) {
+        if (probeAborted) {
+          if (up && up.stream) { try { up.stream.destroy(); } catch (e) {} }
+          return;
+        }
         if (err) return sendJson(res, 200, { ok: false, format: 'unknown', error: err.message });
         var ct = String(up.headers['content-type'] || '').toLowerCase();
         var finalUrl = String(up.url || probeUrl);
@@ -2349,14 +2357,15 @@
           if (done) return;
           done = true;
           try { up.stream.destroy(); } catch (e) {}
-          var headText = Buffer.concat(chunks).toString('utf8');
+          if (probeAborted) return;
+          var headText = chunks.length ? Buffer.concat(chunks).toString('utf8') : '';
           var fmt = 'unknown';
           if (strContains(headText, '#EXTM3U') || strContains(ct, 'mpegurl') || /\.m3u8(\?|$)/i.test(finalUrl)) fmt = 'hls';
           else if (strContains(ct, 'dash+xml') || /\.mpd(\?|$)/i.test(finalUrl)) fmt = 'dash';
           else if (strContains(ct, 'matroska') || /\.mkv(\?|$)/i.test(finalUrl)) fmt = 'mkv';
           else if (strContains(ct, 'webm') || /\.webm(\?|$)/i.test(finalUrl)) fmt = 'webm';
           else if (strContains(ct, 'mp4') || /\.(mp4|m4v)(\?|$)/i.test(finalUrl)) fmt = 'mp4';
-          else if (strContains(ct, 'video/')) fmt = 'video';
+          else if (strContains(ct, 'video/')) fmt = 'mp4';
           sendJson(res, 200, { ok: true, format: fmt, contentType: ct, finalUrl: finalUrl, status: up.status });
         }
         up.stream.on('data', function (c) {
@@ -2372,20 +2381,67 @@
       return;
     }
 
-    // Generic CORS/Header Proxy (supports Range streaming for video!)
+    // Generic CORS/Header Proxy (supports Range streaming & clean socket teardown for video!)
     if (pathname === '/proxy') {
       var targetUrl = query.url;
       if (!targetUrl) return sendJson(res, 400, { error: 'Missing url parameter' });
       var customHeaders = query.headers ? safeJsonParse(query.headers, {}) : {};
       var reqHeaders = cloneHeaders(customHeaders);
       if (req.headers.range) reqHeaders['Range'] = req.headers.range;
+      var clientClosed = false;
+      var activeUpStream = null;
+      res.on('close', function () {
+        if (!res.finished && !res.writableEnded) {
+          clientClosed = true;
+          if (activeUpStream) { try { activeUpStream.destroy(); } catch (e) {} }
+        }
+      });
+
+      function pipeProxyResponse(up) {
+        if (clientClosed) {
+          try { up.stream.destroy(); } catch (e) {}
+          return;
+        }
+        activeUpStream = up.stream;
+        setCors(res);
+        res.statusCode = up.status || 200;
+        var passHeaders = ['content-type', 'content-length', 'content-range', 'accept-ranges', 'cache-control', 'content-encoding'];
+        for (var i = 0; i < passHeaders.length; i++) {
+          var hk = passHeaders[i];
+          if (up.headers[hk]) res.setHeader(hk, up.headers[hk]);
+        }
+        if (!res.getHeader('content-type')) {
+          if (/\.ts(\?|$)/i.test(targetUrl)) res.setHeader('content-type', 'video/mp2t');
+          else if (/\.m3u8(\?|$)/i.test(targetUrl)) res.setHeader('content-type', 'application/vnd.apple.mpegurl');
+          else if (/\.mp4(\?|$)/i.test(targetUrl)) res.setHeader('content-type', 'video/mp4');
+          else if (/\.mkv(\?|$)/i.test(targetUrl)) res.setHeader('content-type', 'video/x-matroska');
+          else if (/\.webm(\?|$)/i.test(targetUrl)) res.setHeader('content-type', 'video/webm');
+        }
+        if (!res.getHeader('accept-ranges') && (up.status === 200 || up.status === 206)) {
+          res.setHeader('accept-ranges', 'bytes');
+        }
+        if (req.method === 'HEAD') {
+          try { up.stream.destroy(); } catch (e) {}
+          return res.end();
+        }
+        // Prevent uncaught upstream stream errors from crashing the Node service!
+        up.stream.on('error', function () {
+          try { res.end(); } catch (e) {}
+        });
+        up.stream.pipe(res);
+      }
+
       httpRequest({
         url: targetUrl,
         method: req.method === 'HEAD' ? 'HEAD' : 'GET',
         headers: reqHeaders,
         rawStream: true,
-        timeout: 30000
+        timeout: 25000
       }, function (err, up) {
+        if (clientClosed) {
+          if (up && up.stream) { try { up.stream.destroy(); } catch (e) {} }
+          return;
+        }
         if (err) return sendJson(res, 502, { error: err.message });
         // Retry once without Referer/Origin if upstream rejects with 403/401
         if ((up.status === 403 || up.status === 401) && (hasHeader(reqHeaders, 'referer') || hasHeader(reqHeaders, 'origin'))) {
@@ -2399,34 +2455,13 @@
             method: req.method === 'HEAD' ? 'HEAD' : 'GET',
             headers: cleanHdr,
             rawStream: true,
-            timeout: 30000
+            timeout: 25000
           }, function (err2, up2) {
             if (err2) return sendJson(res, 502, { error: err2.message });
-            res.statusCode = up2.status || 200;
-            var ph2 = ['content-type', 'content-length', 'content-range', 'accept-ranges', 'cache-control', 'content-encoding'];
-            for (var j = 0; j < ph2.length; j++) {
-              if (up2.headers[ph2[j]]) res.setHeader(ph2[j], up2.headers[ph2[j]]);
-            }
-            if (!res.getHeader('accept-ranges') && (up2.status === 200 || up2.status === 206)) res.setHeader('accept-ranges', 'bytes');
-            up2.stream.pipe(res);
+            pipeProxyResponse(up2);
           });
         }
-        res.statusCode = up.status || 200;
-        var passHeaders = ['content-type', 'content-length', 'content-range', 'accept-ranges', 'cache-control', 'content-encoding'];
-        for (var i = 0; i < passHeaders.length; i++) {
-          var hk = passHeaders[i];
-          if (up.headers[hk]) res.setHeader(hk, up.headers[hk]);
-        }
-        if (!res.getHeader('content-type')) {
-          if (/\.ts(\?|$)/i.test(targetUrl)) res.setHeader('content-type', 'video/mp2t');
-          else if (/\.m3u8(\?|$)/i.test(targetUrl)) res.setHeader('content-type', 'application/vnd.apple.mpegurl; charset=utf-8');
-          else if (/\.mp4(\?|$)/i.test(targetUrl)) res.setHeader('content-type', 'video/mp4');
-          else if (/\.mkv(\?|$)/i.test(targetUrl)) res.setHeader('content-type', 'video/x-matroska');
-        }
-        if (!res.getHeader('accept-ranges') && (up.status === 200 || up.status === 206)) {
-          res.setHeader('accept-ranges', 'bytes');
-        }
-        up.stream.pipe(res);
+        pipeProxyResponse(up);
       });
       return;
     }
@@ -2438,10 +2473,11 @@
       var hlsHeaders = query.headers ? safeJsonParse(query.headers, {}) : {};
       function respondHls(up) {
         var body = up.text || '';
+        setCors(res);
         if (strContains(body, '#EXTM3U')) {
           var rewritten = rewriteHlsPlaylist(body, up.url || hlsUrl, hlsHeaders, hostHeader);
           res.statusCode = 200;
-          res.setHeader('Content-Type', 'application/vnd.apple.mpegurl; charset=utf-8');
+          res.setHeader('Content-Type', 'application/vnd.apple.mpegurl');
           res.end(rewritten);
         } else {
           res.statusCode = up.status || 200;
@@ -2452,7 +2488,7 @@
       httpRequest({
         url: hlsUrl,
         headers: hlsHeaders,
-        timeout: 15000
+        timeout: 12000
       }, function (err, up) {
         if (err) return sendJson(res, 502, { error: err.message });
         if ((up.status === 403 || up.status === 401) && (hasHeader(hlsHeaders, 'referer') || hasHeader(hlsHeaders, 'origin'))) {
@@ -2460,7 +2496,7 @@
           for (var hk2 in hClean) {
             if (hk2.toLowerCase() === 'referer' || hk2.toLowerCase() === 'origin') delete hClean[hk2];
           }
-          return httpRequest({ url: hlsUrl, headers: hClean, timeout: 15000 }, function (err2, up2) {
+          return httpRequest({ url: hlsUrl, headers: hClean, timeout: 12000 }, function (err2, up2) {
             if (err2) return sendJson(res, 502, { error: err2.message });
             respondHls(up2);
           });
