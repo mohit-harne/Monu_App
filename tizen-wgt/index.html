@@ -84,19 +84,19 @@ button, input {
   z-index: 900;
 }
 .splash-logo {
-  width: 148px; height: 148px;
+  width: 158px; height: 158px;
   border-radius: 38px;
-  background: linear-gradient(145deg, #FFFFFF 0%, #DCE2F2 100%);
-  color: #090A10;
+  background: linear-gradient(145deg, #121420 0%, #090A10 100%);
+  border: 2px solid rgba(255,255,255,0.18);
   display: -webkit-flex; display: flex;
   -webkit-align-items: center; align-items: center;
   -webkit-justify-content: center; justify-content: center;
-  font-size: 86px; font-weight: 900; letter-spacing: -4px;
-  box-shadow: 0 0 80px rgba(255, 255, 255, 0.22), 0 28px 70px rgba(0, 0, 0, 0.72);
+  box-shadow: 0 0 90px rgba(229, 9, 20, 0.36), 0 28px 70px rgba(0, 0, 0, 0.78);
   margin-bottom: 34px;
   -webkit-animation: monuPulse 2s ease-in-out infinite;
   animation: monuPulse 2s ease-in-out infinite;
 }
+.splash-logo svg { width: 98px; height: 98px; display: block; }
 .splash-title {
   font-size: 74px;
   font-weight: 900;
@@ -193,14 +193,15 @@ button, input {
 }
 .brand-mark {
   width: 56px; height: 56px; border-radius: 16px;
-  background: var(--accent); color: var(--accent-text);
-  font-weight: 900; font-size: 32px;
+  background: linear-gradient(145deg, #161826 0%, #090A10 100%);
+  border: 1px solid rgba(255,255,255,0.16);
   display: -webkit-flex; display: flex;
   -webkit-align-items: center; align-items: center;
   -webkit-justify-content: center; justify-content: center;
   margin-right: 16px;
   -webkit-flex-shrink: 0; flex-shrink: 0;
 }
+.brand-mark svg { width: 34px; height: 34px; display: block; }
 .brand-name { font-size: 32px; font-weight: 800; letter-spacing: 0.3px; }
 .brand-tag { font-size: 13px; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; font-weight: 700; }
 
@@ -784,12 +785,47 @@ button, input {
 .ep-title { font-size: 19px; font-weight: 700; }
 .ep-sub { font-size: 14px; color: var(--muted); margin-top: 4px; }
 
-/* Full-Screen Cinema Video Player */
+.view-all-card {
+  display: -webkit-flex; display: flex;
+  -webkit-flex-direction: column; flex-direction: column;
+  -webkit-align-items: center; align-items: center;
+  -webkit-justify-content: center; justify-content: center;
+  width: 220px;
+  min-height: 364px;
+  -webkit-flex-shrink: 0; flex-shrink: 0;
+  margin-right: 26px;
+  border-radius: 18px;
+  background: rgba(255,255,255,0.05);
+  border: 3px dashed rgba(255,255,255,0.18);
+  color: #fff;
+  cursor: pointer;
+  text-align: center;
+  padding: 24px;
+}
+.view-all-card.focused {
+  background: rgba(229,9,20,0.18);
+  border-style: solid;
+}
+.view-all-arrow {
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.12);
+  display: -webkit-flex; display: flex;
+  -webkit-align-items: center; align-items: center;
+  -webkit-justify-content: center; justify-content: center;
+  margin-bottom: 18px;
+}
+.view-all-arrow svg { width: 32px; height: 32px; }
+.view-all-label { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+.view-all-sub { font-size: 15px; color: var(--muted); }
+
+/* Full-Screen Netflix-Style Cinema Video Player */
 #player-overlay {
   position: fixed;
   top: 0; left: 0; right: 0; bottom: 0;
   background: #000;
   z-index: 500;
+  --nf-red: #E50914;
 }
 #video-el {
   width: 100%; height: 100%;
@@ -804,16 +840,16 @@ button, input {
   z-index: 505;
 }
 #video-el::cue {
-  background: rgba(0,0,0,0.78);
+  background: rgba(0,0,0,0.68);
   color: #fff;
-  font-size: 28px;
-  font-weight: 600;
-  text-shadow: 0 2px 8px #000;
+  font-size: 32px;
+  font-weight: 700;
+  text-shadow: 0 2px 10px #000;
 }
 #player-resolving {
   position: fixed;
   top: 0; left: 0; right: 0; bottom: 0;
-  background: radial-gradient(circle at 50% 42%, rgba(28,28,38,0.92) 0%, rgba(5,5,8,0.98) 72%);
+  background: radial-gradient(circle at 50% 42%, rgba(30,10,14,0.92) 0%, rgba(0,0,0,0.98) 72%);
   display: -webkit-flex; display: flex;
   -webkit-flex-direction: column; flex-direction: column;
   -webkit-align-items: center; align-items: center;
@@ -830,73 +866,101 @@ button, input {
   opacity: 0.16;
   pointer-events: none;
 }
-.resolve-card { position: relative; z-index: 2; max-width: 640px; }
+.resolve-card { position: relative; z-index: 2; max-width: 680px; }
 .player-osd {
   position: fixed;
   top: 0; left: 0; right: 0; bottom: 0;
   display: -webkit-flex; display: flex;
   -webkit-flex-direction: column; flex-direction: column;
   -webkit-justify-content: space-between; justify-content: space-between;
-  padding: 36px 56px 40px 56px;
-  background: linear-gradient(180deg, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.18) 24%, rgba(0,0,0,0) 48%, rgba(0,0,0,0.38) 68%, rgba(0,0,0,0.94) 100%);
-  transition: opacity 0.22s ease;
+  padding: 36px 56px 38px 56px;
+  background: linear-gradient(180deg, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.0) 24%, rgba(0,0,0,0.0) 58%, rgba(0,0,0,0.62) 78%, rgba(0,0,0,0.96) 100%);
+  transition: opacity 0.2s ease;
   z-index: 510;
 }
 .player-osd.hidden-osd { opacity: 0; pointer-events: none; }
 .player-top {
   display: -webkit-flex; display: flex;
-  -webkit-align-items: flex-start; align-items: flex-start;
+  -webkit-align-items: center; align-items: center;
   -webkit-justify-content: space-between; justify-content: space-between;
 }
-.player-title {
-  font-size: 30px; font-weight: 800; letter-spacing: -0.3px;
-  text-shadow: 0 2px 14px rgba(0,0,0,0.85);
+.nf-top-left {
+  display: -webkit-flex; display: flex;
+  -webkit-align-items: center; align-items: center;
+  max-width: 72%;
 }
-.player-sub { font-size: 14px; color: rgba(255,255,255,0.72); margin-top: 5px; }
+.nf-back-circle {
+  width: 54px; height: 54px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.28);
+  background: rgba(0,0,0,0.42);
+  color: #fff;
+  display: -webkit-flex; display: flex;
+  -webkit-align-items: center; align-items: center;
+  -webkit-justify-content: center; justify-content: center;
+  margin-right: 22px;
+  cursor: pointer;
+  -webkit-flex-shrink: 0; flex-shrink: 0;
+}
+.nf-back-circle svg { width: 28px; height: 28px; display: block; }
+.nf-back-circle.focused {
+  background: rgba(255,255,255,0.22);
+  border-color: #fff !important;
+  outline: 3px solid #fff !important;
+  outline-offset: 2px;
+}
+.player-title {
+  font-size: 36px; font-weight: 800; letter-spacing: -0.4px;
+  text-shadow: 0 2px 16px rgba(0,0,0,0.9);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.player-sub { font-size: 16px; color: rgba(255,255,255,0.78); margin-top: 4px; font-weight: 600; }
 .p-badge {
   display: inline-block;
-  padding: 6px 13px;
-  border-radius: 999px;
-  background: rgba(255,255,255,0.12);
-  border: 1px solid rgba(255,255,255,0.18);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.6px;
+  padding: 5px 12px;
+  border-radius: 4px;
+  background: rgba(255,255,255,0.14);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
   text-transform: uppercase;
-  margin-left: 8px;
+  margin-left: 10px;
   color: #fff;
 }
-.p-badge.accent { background: rgba(255,255,255,0.22); }
-.seek-wrap { margin-bottom: 20px; position: relative; }
+.p-badge.accent { background: #E50914; }
+.nf-seek-row {
+  display: -webkit-flex; display: flex;
+  -webkit-align-items: center; align-items: center;
+  margin-bottom: 16px;
+}
+.seek-wrap { -webkit-flex: 1; flex: 1; position: relative; margin-right: 20px; }
 .seekbar-hit {
   position: relative;
-  padding: 16px 6px 10px 6px;
-  border-radius: 14px;
+  padding: 18px 0 18px 0;
+  border-radius: 10px;
   border: 2px solid transparent;
   cursor: pointer;
 }
 .seekbar-hit.focused {
-  background: rgba(255,255,255,0.08);
-  border-color: var(--accent) !important;
-  box-shadow: none !important;
-  transform: none !important;
+  border-color: transparent !important;
+  outline: none !important;
 }
 .seek-track {
   position: relative;
-  width: 100%; height: 8px;
-  background: rgba(255,255,255,0.24);
+  width: 100%; height: 6px;
+  background: rgba(255,255,255,0.30);
   border-radius: 999px;
 }
-.seekbar-hit.focused .seek-track { height: 11px; }
+.seekbar-hit.focused .seek-track { height: 10px; }
 .seek-buf {
   position: absolute; left: 0; top: 0; bottom: 0;
-  background: rgba(255,255,255,0.34);
+  background: rgba(255,255,255,0.44);
   border-radius: 999px;
   width: 0%;
 }
 .seek-fill {
   position: absolute; left: 0; top: 0; bottom: 0;
-  background: var(--accent);
+  background: #E50914;
   border-radius: 999px;
   width: 0%;
 }
@@ -908,25 +972,26 @@ button, input {
   margin-left: -9px;
   margin-top: -9px;
   border-radius: 50%;
-  background: #fff;
+  background: #E50914;
   box-shadow: 0 2px 10px rgba(0,0,0,0.85);
-  transition: transform 0.1s ease;
 }
 .seekbar-hit.focused .seek-knob {
-  transform: scale(1.45);
-  box-shadow: 0 0 0 5px rgba(255,255,255,0.28), 0 4px 16px rgba(0,0,0,0.9);
+  width: 24px; height: 24px;
+  margin-left: -12px;
+  margin-top: -12px;
+  box-shadow: 0 0 0 6px rgba(229,9,20,0.38), 0 4px 16px rgba(0,0,0,0.9);
 }
 .seek-preview {
   position: absolute;
-  top: -34px;
+  top: -32px;
   left: 0%;
   transform: translateX(-50%);
   -webkit-transform: translateX(-50%);
-  padding: 5px 12px;
-  border-radius: 8px;
-  background: #fff;
+  padding: 5px 14px;
+  border-radius: 6px;
+  background: #FFFFFF;
   color: #111115;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 800;
   white-space: nowrap;
   pointer-events: none;
@@ -934,55 +999,76 @@ button, input {
 }
 .seekbar-hit.focused .seek-preview,
 .seekbar-hit.scrubbing .seek-preview { display: block; }
+.nf-time-side {
+  min-width: 96px;
+  text-align: right;
+  font-size: 20px;
+  font-weight: 700;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
 .seek-times {
   display: -webkit-flex; display: flex;
   -webkit-justify-content: space-between; justify-content: space-between;
   font-size: 14px;
   font-weight: 600;
-  color: rgba(255,255,255,0.84);
-  padding: 4px 6px 0 6px;
+  color: rgba(255,255,255,0.68);
+  margin-top: -6px;
+  margin-bottom: 10px;
+  padding-right: 116px;
 }
 .player-controls {
   display: -webkit-flex; display: flex;
   -webkit-align-items: center; align-items: center;
   -webkit-justify-content: space-between; justify-content: space-between;
-  -webkit-flex-wrap: wrap; flex-wrap: wrap;
+  -webkit-flex-wrap: nowrap; flex-wrap: nowrap;
 }
 .p-ctrl-group {
   display: -webkit-flex; display: flex;
   -webkit-align-items: center; align-items: center;
 }
+/* Pure Netflix floating transparent icon controls (no clunky boxes!) */
 .p-btn {
   display: -webkit-inline-flex; display: inline-flex;
   -webkit-align-items: center; align-items: center;
   -webkit-justify-content: center; justify-content: center;
-  padding: 11px 16px;
-  margin-right: 10px;
-  border-radius: 12px;
-  border: 2px solid rgba(255,255,255,0.12);
-  background: rgba(24,24,32,0.72);
-  color: #fff;
-  font-size: 14px;
+  padding: 12px 14px;
+  margin-right: 8px;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  background: transparent;
+  color: rgba(255,255,255,0.92);
+  font-size: 16px;
   font-weight: 700;
   cursor: pointer;
+  white-space: nowrap;
 }
-.p-btn svg { width: 17px; height: 17px; margin-right: 7px; display: block; }
+.p-btn svg { width: 28px; height: 28px; margin-right: 6px; display: block; }
+.p-btn.sm-txt { font-size: 15px; padding: 10px 13px; }
+.p-btn.sm-txt svg { width: 22px; height: 22px; margin-right: 6px; }
 .p-btn.icon-only svg { margin-right: 0; }
 .p-btn.p-play-btn {
-  padding: 12px 24px;
-  background: var(--accent);
-  color: var(--accent-text);
-  border-color: var(--accent);
-  font-size: 15px;
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  padding: 0;
+  margin-right: 14px;
+  background: rgba(255,255,255,0.14);
+  color: #fff;
+  border: 2px solid rgba(255,255,255,0.34);
 }
+.p-btn.p-play-btn svg { width: 30px; height: 30px; margin-right: 0; }
 .p-btn.focused {
-  border-color: var(--accent) !important;
-  outline: 4px solid var(--accent) !important;
+  background: rgba(255,255,255,0.18) !important;
+  color: #FFFFFF !important;
+  border-color: #FFFFFF !important;
+  outline: 2px solid rgba(255,255,255,0.75) !important;
   outline-offset: 2px;
 }
 .p-btn.p-play-btn.focused {
-  outline: 4px solid var(--accent) !important;
-  outline-offset: 3px;
+  background: #E50914 !important;
+  border-color: #FFFFFF !important;
+  outline: 3px solid #FFFFFF !important;
+  outline-offset: 2px;
 }
 .quality-bar {
   display: -webkit-flex; display: flex;
@@ -1078,7 +1164,21 @@ button, input {
 
 <!-- Splash / Service Connection Screen -->
 <div id="splash">
-  <div class="splash-logo">M</div>
+  <div class="splash-logo">
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="mLegL" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#B00712"/><stop offset="100%" stop-color="#58030A"/></linearGradient>
+        <linearGradient id="mLegR" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#C00814"/><stop offset="100%" stop-color="#58030A"/></linearGradient>
+        <linearGradient id="mFoldB" x1="1" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FF5263"/><stop offset="100%" stop-color="#B90A14"/></linearGradient>
+        <linearGradient id="mFoldF" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FF6B78"/><stop offset="100%" stop-color="#E50914"/></linearGradient>
+      </defs>
+      <rect x="14" y="14" width="18" height="72" rx="2" fill="url(#mLegL)"/>
+      <rect x="68" y="14" width="18" height="72" rx="2" fill="url(#mLegR)"/>
+      <polygon points="86,14 68,14 40,56 50,70" fill="url(#mFoldB)"/>
+      <polygon points="14,14 32,14 60,56 50,70" fill="url(#mFoldF)"/>
+      <polygon points="14,14 23,14 50,60 50,70" fill="rgba(255,255,255,0.22)"/>
+    </svg>
+  </div>
   <div class="splash-title">MONU</div>
   <div class="splash-kicker">65&quot; Cinema Experience</div>
   <div class="splash-bar"><div class="splash-bar-fill"></div></div>
@@ -1090,7 +1190,15 @@ button, input {
   <aside id="rail">
     <div class="brand-row">
       <div class="brand">
-        <div class="brand-mark">M</div>
+        <div class="brand-mark">
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <rect x="14" y="14" width="18" height="72" rx="2" fill="#9E0610"/>
+            <rect x="68" y="14" width="18" height="72" rx="2" fill="#AA0814"/>
+            <polygon points="86,14 68,14 40,56 50,70" fill="#FF3A4C"/>
+            <polygon points="14,14 32,14 60,56 50,70" fill="#E50914"/>
+            <polygon points="14,14 23,14 50,60 50,70" fill="rgba(255,255,255,0.24)"/>
+          </svg>
+        </div>
         <div>
           <div class="brand-name">Monu</div>
           <div class="brand-tag">65&quot; Cinema</div>
@@ -1152,9 +1260,14 @@ button, input {
   </div>
   <div class="player-osd" id="player-osd">
     <div class="player-top">
-      <div style="max-width:65%;">
-        <div class="player-title" id="p-title">Loading...</div>
-        <div class="player-sub" id="p-sub">Preparing stream...</div>
+      <div class="nf-top-left">
+        <button class="nf-back-circle" data-focus="player" id="p-top-back" title="Back">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        </button>
+        <div style="min-width:0;">
+          <div class="player-title" id="p-title">Loading...</div>
+          <div class="player-sub" id="p-sub">Preparing stream...</div>
+        </div>
       </div>
       <div class="top-meta">
         <span class="p-badge accent" id="p-fmt-pill">AUTO</span>
@@ -1163,44 +1276,47 @@ button, input {
       </div>
     </div>
     <div>
-      <div id="p-autonext" class="hidden" style="margin-bottom:14px;padding:12px 18px;border-radius:14px;background:rgba(16,16,22,0.92);border:1px solid rgba(255,255,255,0.16);display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between;">
-        <div id="p-autonext-text" style="font-size:15px;font-weight:700;">Up Next...</div>
+      <div id="p-autonext" class="hidden" style="margin-bottom:16px;padding:14px 22px;border-radius:12px;background:rgba(12,12,16,0.92);border:1px solid rgba(255,255,255,0.2);display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between;">
+        <div id="p-autonext-text" style="font-size:18px;font-weight:700;">Up Next...</div>
         <div>
-          <button class="btn btn-sm btn-primary" data-focus="player" id="p-autonext-go">Play Next Now</button>
+          <button class="btn btn-sm" style="background:#E50914;color:#fff;" data-focus="player" id="p-autonext-go">Play Next Now</button>
           <button class="btn btn-sm" data-focus="player" id="p-autonext-cancel">Cancel</button>
         </div>
       </div>
-      <div class="seek-wrap">
-        <div class="seekbar-hit" data-focus="player" id="p-seekbar">
-          <div class="seek-preview" id="p-seek-preview">00:00</div>
-          <div class="seek-track" id="p-seek-track">
-            <div class="seek-buf" id="p-buf"></div>
-            <div class="seek-fill" id="p-fill"></div>
-            <div class="seek-knob" id="p-knob"></div>
+      <div class="nf-seek-row">
+        <div class="seek-wrap">
+          <div class="seekbar-hit" data-focus="player" id="p-seekbar">
+            <div class="seek-preview" id="p-seek-preview">00:00</div>
+            <div class="seek-track" id="p-seek-track">
+              <div class="seek-buf" id="p-buf"></div>
+              <div class="seek-fill" id="p-fill"></div>
+              <div class="seek-knob" id="p-knob"></div>
+            </div>
           </div>
         </div>
-        <div class="seek-times">
-          <span id="p-cur">00:00</span>
-          <span id="p-rem">-00:00</span>
-          <span id="p-dur">00:00</span>
-        </div>
+        <div class="nf-time-side" id="p-rem">-00:00</div>
+      </div>
+      <div class="seek-times">
+        <span id="p-cur">00:00</span>
+        <span id="p-dur">00:00</span>
       </div>
       <div class="player-controls">
         <div class="p-ctrl-group">
-          <button class="p-btn p-play-btn" data-focus="player" id="p-play"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>Pause</button>
-          <button class="p-btn" data-focus="player" id="p-rw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 19l-7-7 7-7"/><path d="M18 19l-7-7 7-7"/></svg>10s</button>
-          <button class="p-btn" data-focus="player" id="p-ff">10s<svg style="margin-left:7px;margin-right:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5l7 7-7 7"/><path d="M6 5l7 7-7 7"/></svg></button>
-          <button class="p-btn hidden" data-focus="player" id="p-next-ep">Next Ep</button>
+          <button class="p-btn p-play-btn" data-focus="player" id="p-play" title="Play / Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg></button>
+          <button class="p-btn" data-focus="player" id="p-rw" title="Back 10s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><polyline points="3 3 3 8 8 8"/></svg>10</button>
+          <button class="p-btn" data-focus="player" id="p-ff" title="Forward 10s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><polyline points="21 3 21 8 16 8"/></svg>10</button>
+          <button class="p-btn sm-txt" data-focus="player" id="p-mute">Mute</button>
+          <button class="p-btn sm-txt hidden" data-focus="player" id="p-next-ep">Next Ep</button>
         </div>
         <div class="p-ctrl-group">
-          <button class="p-btn" data-focus="player" id="p-sources">Sources</button>
-          <button class="p-btn" data-focus="player" id="p-audio">Audio</button>
-          <button class="p-btn" data-focus="player" id="p-subs">Subs</button>
-          <button class="p-btn" data-focus="player" id="p-speed">1x</button>
-          <button class="p-btn" data-focus="player" id="p-fit">Fit</button>
-          <button class="p-btn" data-focus="player" id="p-mute">Mute</button>
-          <button class="p-btn" data-focus="player" id="p-proxy">Direct</button>
-          <button class="p-btn" data-focus="player" id="p-back">Exit</button>
+          <button class="p-btn sm-txt" data-focus="player" id="p-audio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Audio</button>
+          <button class="p-btn sm-txt" data-focus="player" id="p-subs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="12" y1="12" x2="18" y2="12"/><line x1="6" y1="16" x2="14" y2="16"/></svg>Subs</button>
+          <button class="p-btn sm-txt" data-focus="player" id="p-quality">Quality</button>
+          <button class="p-btn sm-txt" data-focus="player" id="p-sources">Sources</button>
+          <button class="p-btn sm-txt" data-focus="player" id="p-speed">1x</button>
+          <button class="p-btn sm-txt" data-focus="player" id="p-fit">Fit</button>
+          <button class="p-btn sm-txt" data-focus="player" id="p-proxy">Direct</button>
+          <button class="p-btn sm-txt" data-focus="player" id="p-back">Exit</button>
         </div>
       </div>
     </div>
@@ -1221,7 +1337,7 @@ button, input {
 (function () {
   'use strict';
 
-  var APP_VERSION = '1.9.0';
+  var APP_VERSION = '2.0.0';
   var SERVICE_PORTS = [8787, 8788, 8789, 8790];
   var SERVICE_URL = 'http://127.0.0.1:8787';
   var SERVICE_INFO = null;
@@ -1241,7 +1357,8 @@ button, input {
     settings: {
       seedIndex: 0,
       playerEngine: 'auto', // auto, html5, avplay
-      proxyMode: 'auto',    // auto, proxy, direct
+      proxyMode: 'auto',    // auto, boost, proxy, direct
+      defaultAudio: 'hi',   // hi (Hindi), en (English), orig
       sidebarCollapsed: false
     },
     watchlist: [],
@@ -1406,6 +1523,7 @@ button, input {
       state.settings.seedIndex = typeof s.seedIndex === 'number' ? s.seedIndex : 0;
       state.settings.playerEngine = s.playerEngine || 'auto';
       state.settings.proxyMode = s.proxyMode || 'auto';
+      state.settings.defaultAudio = s.defaultAudio || 'hi';
       state.settings.sidebarCollapsed = Boolean(s.sidebarCollapsed);
     }
     var wl = safeStorageGet('watchlist', null);
@@ -1521,7 +1639,7 @@ button, input {
 
   function setPlayBtnUi(isPlaying) {
     var b = document.getElementById('p-play');
-    if (b) b.innerHTML = isPlaying ? (ICON_PAUSE + 'Pause') : (ICON_PLAY + 'Play');
+    if (b) b.innerHTML = isPlaying ? ICON_PAUSE : ICON_PLAY;
   }
 
   function updateClock() {
@@ -1803,8 +1921,8 @@ button, input {
       }
     }
 
-    // 2) Strict Band-to-Band Up/Down inside #main (never skips rows or teleports diagonally to See All!)
-    if ((dir === 'up' || dir === 'down') && activeLayer === 'main' && document.getElementById('main').contains(focusedEl)) {
+    // 2) Strict Band-to-Band Up/Down ONLY on Home screen (so Providers/Settings/Search can navigate freely into grids & cards!)
+    if ((dir === 'up' || dir === 'down') && activeLayer === 'main' && state.screen === 'home' && document.getElementById('main').contains(focusedEl)) {
       var curRect = focusedEl.getBoundingClientRect();
       var curCx = curRect.left + curRect.width / 2;
       var curBand = null;
@@ -2001,6 +2119,28 @@ button, input {
     return /\b(series|web\s*series|tv\s*show|shows?|season\s*\d+|s\d{1,2}|episode|episodes|drama|anime|netflix|prime|hotstar|zee5|sonyliv)\b/.test(txt);
   }
 
+  function isBollywoodLike(post, catTitle) {
+    var txt = (String(catTitle || '') + ' ' + String((post && post.title) || '') + ' ' + String((post && post.tag) || '')).toLowerCase();
+    return /\b(bollywood|hindi\s*movies?|hindi\s*cinema|desi|bwood|hindi\s*only|indian\s*hindi)\b/.test(txt) || (/\bhindi\b/.test(txt) && !/\b(south|telugu|tamil|malayalam|kannada|dubbed|korean|hollywood|english)\b/.test(txt));
+  }
+
+  function isSouthLike(post, catTitle) {
+    var txt = (String(catTitle || '') + ' ' + String((post && post.title) || '') + ' ' + String((post && post.tag) || '')).toLowerCase();
+    return /\b(south|tollywood|kollywood|mollywood|sandalwood|telugu|tamil|malayalam|kannada|south\s*indian|south\s*dubbed|hindi\s*dubbed)\b/.test(txt);
+  }
+
+  function sortLatestFirst(list) {
+    return list.slice().sort(function (a, b) {
+      var ya = parseInt(a.year, 10) || 0;
+      var yb = parseInt(b.year, 10) || 0;
+      if (yb !== ya) return yb - ya; // Latest year first!
+      var sa = (a.sources && a.sources.length) || 1;
+      var sb = (b.sources && b.sources.length) || 1;
+      if (sb !== sa) return sb - sa; // Multi-provider popular next!
+      return (a._order || 0) - (b._order || 0); // Preserve provider's latest-first feed order!
+    });
+  }
+
   function addSourceToGroup(group, post, prov) {
     if (!group.sources) group.sources = [];
     var sk = provKey(prov) + '::' + (post.link || post.title);
@@ -2053,6 +2193,9 @@ button, input {
           description: post.description || '',
           catTitle: entries[i].catTitle || '',
           isSeries: isSeriesLike(post, entries[i].catTitle),
+          isBollywood: isBollywoodLike(post, entries[i].catTitle),
+          isSouth: isSouthLike(post, entries[i].catTitle),
+          _order: i,
           provider: prov,
           sources: []
         };
@@ -2061,6 +2204,8 @@ button, input {
         out.push(group);
       }
       if (!group.isSeries && isSeriesLike(post, entries[i].catTitle)) group.isSeries = true;
+      if (!group.isBollywood && isBollywoodLike(post, entries[i].catTitle)) group.isBollywood = true;
+      if (!group.isSouth && isSouthLike(post, entries[i].catTitle)) group.isSouth = true;
       addSourceToGroup(group, post, prov);
     }
     return out;
@@ -2082,13 +2227,13 @@ button, input {
     var seenGenres = {};
 
     if (state.homeScope === 'all') {
-      // Collect every loaded post across providers and merge duplicates into ONE card per movie/series!
+      // Collect loaded posts across up to 4 prioritized rows per provider so Bollywood & South appear too!
       var flatEntries = [];
       for (var i = 0; i < targets.length; i++) {
         var p = targets[i];
         var cached = providerCache[provKey(p)];
         if (!cached) continue;
-        for (var c = 0; c < Math.min(cached.catalog.length, 2); c++) {
+        for (var c = 0; c < cached.catalog.length; c++) {
           var cat = cached.catalog[c];
           var posts = cached.rows[c] || [];
           for (var j = 0; j < posts.length; j++) {
@@ -2106,39 +2251,67 @@ button, input {
       }
 
       var merged = mergePostsList(flatEntries);
-      // Prioritize items available on multiple providers (most popular / latest!)
-      var trending = merged.slice().sort(function (a, b) {
-        return (b.sources.length - a.sources.length);
-      });
-      // STRICT ZERO-REPEAT across Home rows: Trending shows top 18; Movies & Series show unique remaining titles!
-      var trendSlice = trending.slice(0, 18);
+      var HOME_ROW_CAP = 16;
+
+      // Sort EVERY category Latest -> Old!
+      var trendingAll = sortLatestFirst(merged);
+      var trendSlice = trendingAll.slice(0, HOME_ROW_CAP);
       var usedInTrend = {};
-      for (var u = 0; u < trendSlice.length; u++) {
-        usedInTrend[trendSlice[u].dedupeKey] = 1;
-      }
+      for (var u = 0; u < trendSlice.length; u++) usedInTrend[trendSlice[u].dedupeKey] = 1;
+
+      var bollyAll = [];
+      var southAll = [];
       var moviesAll = [];
       var moviesRest = [];
       var seriesAll = [];
       var seriesRest = [];
       for (var m = 0; m < merged.length; m++) {
-        if (merged[m].isSeries) {
-          seriesAll.push(merged[m]);
-          if (!usedInTrend[merged[m].dedupeKey]) seriesRest.push(merged[m]);
+        var it = merged[m];
+        if (it.isBollywood) bollyAll.push(it);
+        if (it.isSouth) southAll.push(it);
+        if (it.isSeries) {
+          seriesAll.push(it);
+          if (!usedInTrend[it.dedupeKey]) seriesRest.push(it);
         } else {
-          moviesAll.push(merged[m]);
-          if (!usedInTrend[merged[m].dedupeKey]) moviesRest.push(merged[m]);
+          moviesAll.push(it);
+          if (!usedInTrend[it.dedupeKey]) moviesRest.push(it);
         }
       }
-      var moviesFinal = moviesRest.length > 0 ? moviesRest : moviesAll;
-      var seriesFinal = seriesRest.length > 0 ? seriesRest : seriesAll;
+      bollyAll = sortLatestFirst(bollyAll);
+      southAll = sortLatestFirst(southAll);
+      var moviesFinal = sortLatestFirst(moviesRest.length > 0 ? moviesRest : moviesAll);
+      var seriesFinal = sortLatestFirst(seriesRest.length > 0 ? seriesRest : seriesAll);
 
       if (trendSlice.length > 0) {
         sections.push({
-          title: 'Trending & Latest (' + trending.length + ' unique)',
+          title: 'Trending & Latest (' + trendingAll.length + ')',
           rawTitle: 'Trending & Latest',
           filter: '',
           provider: trendSlice[0].provider,
           posts: trendSlice,
+          allPosts: trendingAll,
+          isMerged: true
+        });
+      }
+      if (bollyAll.length > 0) {
+        sections.push({
+          title: 'Bollywood (' + bollyAll.length + ')',
+          rawTitle: 'Bollywood',
+          filter: '',
+          provider: bollyAll[0].provider,
+          posts: bollyAll.slice(0, HOME_ROW_CAP),
+          allPosts: bollyAll,
+          isMerged: true
+        });
+      }
+      if (southAll.length > 0) {
+        sections.push({
+          title: 'South (' + southAll.length + ')',
+          rawTitle: 'South',
+          filter: '',
+          provider: southAll[0].provider,
+          posts: southAll.slice(0, HOME_ROW_CAP),
+          allPosts: southAll,
           isMerged: true
         });
       }
@@ -2148,7 +2321,8 @@ button, input {
           rawTitle: 'Movies',
           filter: '',
           provider: moviesFinal[0].provider,
-          posts: moviesFinal.slice(0, 18),
+          posts: moviesFinal.slice(0, HOME_ROW_CAP),
+          allPosts: sortLatestFirst(moviesAll),
           isMerged: true
         });
       }
@@ -2158,21 +2332,21 @@ button, input {
           rawTitle: 'Web Series & Shows',
           filter: '',
           provider: seriesFinal[0].provider,
-          posts: seriesFinal.slice(0, 18),
+          posts: seriesFinal.slice(0, HOME_ROW_CAP),
+          allPosts: sortLatestFirst(seriesAll),
           isMerged: true
         });
       }
-      // Hero banners use top unique multi-source titles with posters!
-      for (var h = 0; h < trending.length && heroes.length < 6; h++) {
-        if (trending[h].image) {
-          heroes.push({ post: trending[h], provider: trending[h].provider });
+      for (var h = 0; h < trendingAll.length && heroes.length < 6; h++) {
+        if (trendingAll[h].image) {
+          heroes.push({ post: trendingAll[h], provider: trendingAll[h].provider });
         }
       }
-      if (heroes.length === 0 && trending.length > 0) {
-        heroes.push({ post: trending[0], provider: trending[0].provider });
+      if (heroes.length === 0 && trendingAll.length > 0) {
+        heroes.push({ post: trendingAll[0], provider: trendingAll[0].provider });
       }
     } else {
-      // Single provider tab: show its own catalog rows cleanly (deduplicated within each row)
+      // Single provider tab: show ALL loaded catalog rows sorted latest -> old!
       var sp = targets[0];
       var sc = providerCache[provKey(sp)];
       if (sc) {
@@ -2180,15 +2354,16 @@ button, input {
           var scat = sc.catalog[k];
           var spPosts = sc.rows[k] || [];
           if (spPosts.length === 0) continue;
-          var dedupRow = mergePostsList(spPosts.map(function (x) {
+          var dedupRow = sortLatestFirst(mergePostsList(spPosts.map(function (x) {
             return { post: x, provider: sp, catTitle: scat.title || '' };
-          }));
+          })));
           sections.push({
             title: scat.title,
             rawTitle: scat.title,
             filter: scat.filter,
             provider: sp,
-            posts: dedupRow.slice(0, 18),
+            posts: dedupRow.slice(0, 16),
+            allPosts: dedupRow,
             isMerged: false
           });
           if (heroes.length < 4 && dedupRow[0]) {
@@ -2207,11 +2382,27 @@ button, input {
 
   function fetchMissingRows(prov, entry, targetIsSingle, sessionId, onUpdate) {
     var catalog = entry.catalog || [];
-    // Cap rows cleanly so provider tabs load FAST instead of spinning for 80 seconds!
-    var maxRows = targetIsSingle ? Math.min(catalog.length, 6) : Math.min(catalog.length, 2);
     var todo = [];
-    for (var i = 0; i < maxRows; i++) {
-      if (!entry.rows[i] || entry.rows[i].length === 0) todo.push(i);
+    if (targetIsSingle) {
+      // Single provider tab: load ALL rows (up to 12) so every category shows up!
+      var singleMax = Math.min(catalog.length, 12);
+      for (var i = 0; i < singleMax; i++) {
+        if (!entry.rows[i] || entry.rows[i].length === 0) todo.push(i);
+      }
+    } else {
+      // All Providers mode: prioritize first 2 rows PLUS any Bollywood / South rows (up to 4 total per provider)!
+      var picked = {};
+      for (var j = 0; j < Math.min(catalog.length, 2); j++) {
+        picked[j] = 1;
+        if (!entry.rows[j] || entry.rows[j].length === 0) todo.push(j);
+      }
+      for (var b = 2; b < catalog.length && Object.keys(picked).length < 4; b++) {
+        var ct = String(catalog[b].title || '').toLowerCase();
+        if (/\b(bollywood|hindi|south|telugu|tamil|malayalam|kannada|series|movies?)\b/.test(ct)) {
+          picked[b] = 1;
+          if (!entry.rows[b] || entry.rows[b].length === 0) todo.push(b);
+        }
+      }
     }
     if (todo.length === 0) {
       entry.fullLoaded = targetIsSingle || catalog.length <= 2;
@@ -2568,15 +2759,24 @@ button, input {
       var posts = sec.posts || [];
       if (posts.length === 0) continue;
       var rowId = escHtml(sec.rawTitle || ('sec-' + s));
+      var hasMore = Boolean(sec.filter || (sec.allPosts && sec.allPosts.length > posts.length));
+      var totalCount = (sec.allPosts && sec.allPosts.length) || posts.length;
       html += '<div class="section">' +
         '<div class="section-head">' +
         '  <div class="section-title">' + escHtml(sec.title) + '</div>' +
-        (sec.filter ? ('  <button class="btn btn-sm" data-focus="btn" data-more-idx="' + s + '">See All</button>') : '') +
+        (hasMore ? ('  <button class="btn btn-sm" data-focus="btn" data-more-idx="' + s + '">View All &#8594;</button>') : '') +
         '</div>' +
         '<div class="row-scroll" data-row-id="' + rowId + '">';
       for (var pIdx = 0; pIdx < posts.length; pIdx++) {
         var cKey = escHtml((sec.rawTitle || s) + '::' + (posts[pIdx].dedupeKey || pIdx));
         html += makeCardHtml(posts[pIdx], sec.provider, 'data-sec="' + s + '" data-pidx="' + pIdx + '" data-row-id="' + rowId + '" data-rcard-key="' + cKey + '"', 0);
+      }
+      if (hasMore) {
+        html += '<div class="view-all-card" data-focus="card" data-more-idx="' + s + '" data-row-id="' + rowId + '">' +
+          '<div class="view-all-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>' +
+          '<div class="view-all-label">View All</div>' +
+          '<div class="view-all-sub">' + (sec.filter ? 'Browse more' : (totalCount + ' titles')) + '</div>' +
+          '</div>';
       }
       html += '</div></div>';
     }
@@ -2720,8 +2920,17 @@ button, input {
       mEls[m].onclick = function () {
         var idx = parseInt(this.getAttribute('data-more-idx'), 10);
         var sec = homeData.sections[idx];
-        if (sec.provider) state.activeProvider = sec.provider;
-        openGenre(sec.rawTitle, sec.filter);
+        if (!sec) return;
+        if (sec.filter) {
+          if (sec.provider) state.activeProvider = sec.provider;
+          openGenre(sec.rawTitle, sec.filter);
+        } else if (sec.allPosts && sec.allPosts.length > 0) {
+          state.genreTitle = sec.rawTitle + ' (' + sec.allPosts.length + ')';
+          state.genreFilter = '';
+          state.genrePosts = sec.allPosts.slice();
+          state.genrePage = 1;
+          navigate('genre');
+        }
       };
     }
     var hEls = document.querySelectorAll('[data-hist-idx]');
@@ -2794,9 +3003,7 @@ button, input {
       for (var i = 0; i < state.genrePosts.length; i++) {
         html += makeCardHtml(state.genrePosts[i], state.activeProvider, 'data-gpidx="' + i + '"', 0);
       }
-      html += '</div><div style="text-align:center;padding:12px 0 36px 0;">' +
-        '<button class="btn btn-primary" data-focus="btn" id="btn-load-more">Load More</button>' +
-        '</div>';
+      html += '</div>' + (state.genreFilter ? '<div style="text-align:center;padding:12px 0 36px 0;"><button class="btn btn-primary" data-focus="btn" id="btn-load-more">Load More</button></div>' : '');
     }
     main.innerHTML = html;
     bindMenuOpenBtn();
@@ -2808,7 +3015,8 @@ button, input {
     for (var j = 0; j < els.length; j++) {
       els[j].onclick = function () {
         var idx = parseInt(this.getAttribute('data-gpidx'), 10);
-        openInfo(state.genrePosts[idx], state.activeProvider, false);
+        var item = state.genrePosts[idx];
+        openInfo(item, item.provider || state.activeProvider, false);
       };
     }
     ensureFocus();
@@ -3200,6 +3408,7 @@ button, input {
     var seed = SEEDS[state.settings.seedIndex] || SEEDS[0];
     var engineLabel = state.settings.playerEngine === 'avplay' ? 'Samsung AVPlay' : (state.settings.playerEngine === 'html5' ? 'HTML5 Video' : 'Auto (Recommended)');
     var proxyLabel = state.settings.proxyMode === 'boost' ? 'Boost 4x (Fast Chunk)' : (state.settings.proxyMode === 'proxy' ? 'Always Proxy' : (state.settings.proxyMode === 'direct' ? 'Direct First' : 'Auto Fallback'));
+    var audioLabel = state.settings.defaultAudio === 'en' ? 'English' : (state.settings.defaultAudio === 'orig' ? 'Original Default' : 'Hindi (Default)');
 
     var swatches = '';
     for (var i = 0; i < SEEDS.length; i++) {
@@ -3225,6 +3434,10 @@ button, input {
       '    <div><div class="set-label">Stream Proxy Mode</div><div class="set-hint">Routes protected HLS/MP4 streams through the local TizenBrew Node.js proxy to bypass CORS and inject Referer/Origin headers.</div></div>' +
       '    <div class="set-val">' + proxyLabel + '</div>' +
       '  </div>' +
+      '  <div class="set-row" data-focus="set" id="set-audio">' +
+      '    <div><div class="set-label">Default Audio Language</div><div class="set-hint">Automatically picks this audio track whenever a multi-audio stream includes it.</div></div>' +
+      '    <div class="set-val">' + audioLabel + '</div>' +
+      '  </div>' +
       '  <div class="set-row" data-focus="set" id="set-clear-hist">' +
       '    <div><div class="set-label">Clear Continue Watching History</div><div class="set-hint">Currently tracking ' + state.history.length + ' items.</div></div>' +
       '    <div class="set-val" style="color:var(--danger);">Clear</div>' +
@@ -3247,7 +3460,7 @@ button, input {
       '  <div class="panel">' +
       '    <div class="panel-title">About & Credits</div>' +
       '    <div class="panel-desc" style="margin-bottom:0;">' +
-      '      <strong>Monu for TizenBrew</strong> v1.9.0<br/>' +
+      '      <strong>Monu for TizenBrew</strong> v2.0.0<br/>' +
       '      Unofficial modification of Vega.<br/>' +
       '      Based on Vega, developed by Vega Org and its contributors.<br/>' +
       '      Original project: https://github.com/vega-org/vega-app<br/>' +
@@ -3274,6 +3487,13 @@ button, input {
       var order = ['auto', 'boost', 'proxy', 'direct'];
       var next = order[(order.indexOf(state.settings.proxyMode) + 1) % order.length];
       state.settings.proxyMode = next;
+      safeStorageSet('settings', state.settings);
+      renderSettings();
+    };
+    document.getElementById('set-audio').onclick = function () {
+      var order = ['hi', 'en', 'orig'];
+      var next = order[(order.indexOf(state.settings.defaultAudio || 'hi') + 1) % order.length];
+      state.settings.defaultAudio = next;
       safeStorageSet('settings', state.settings);
       renderSettings();
     };
@@ -3811,6 +4031,8 @@ button, input {
     player.useBoost = state.settings.proxyMode === 'boost';
     player.useProxy = state.settings.proxyMode === 'proxy' || player.useBoost;
     player.audioIndex = 0;
+    player.audioAutoSelected = false;
+    player.hlsLevel = -1;
     syncProxyBtnUi();
 
     activeLayer = 'player';
@@ -3930,6 +4152,7 @@ button, input {
           hls.loadSource(resolved.url);
           hls.attachMedia(video);
           hls.on(HlsLib.Events.MANIFEST_PARSED, function () {
+            applyPreferredAudioTrack();
             if (seekTo && seekTo >= 8) {
               setTimeout(function () { applyResumeSeek(video, seekTo); }, 250);
             }
@@ -3937,6 +4160,9 @@ button, input {
             var p = video.play();
             if (p && p.catch) p.catch(function () {});
           });
+          if (HlsLib.Events.AUDIO_TRACKS_UPDATED) {
+            hls.on(HlsLib.Events.AUDIO_TRACKS_UPDATED, function () { applyPreferredAudioTrack(); });
+          }
           hls.on(HlsLib.Events.ERROR, function (ev, data) {
             if (!data || !data.fatal) return;
             if (!resolved.proxied && state.settings.proxyMode === 'auto') {
@@ -3973,13 +4199,12 @@ button, input {
   function attachNativeVideo(video, url, seekTo) {
     video.src = url;
     video.playbackRate = player.speed;
-    if (seekTo && seekTo >= 8) {
-      var onMeta = function () {
-        video.removeEventListener('loadedmetadata', onMeta);
-        applyResumeSeek(video, seekTo);
-      };
-      video.addEventListener('loadedmetadata', onMeta);
-    }
+    var onMeta = function () {
+      video.removeEventListener('loadedmetadata', onMeta);
+      applyPreferredAudioTrack();
+      if (seekTo && seekTo >= 8) applyResumeSeek(video, seekTo);
+    };
+    video.addEventListener('loadedmetadata', onMeta);
     var p = video.play();
     if (p && typeof p.catch === 'function') {
       p.catch(function (err) {
@@ -4085,7 +4310,8 @@ button, input {
         onstreamcompleted: function () { triggerAutoNextOrClose(); }
       });
       av.prepareAsync(function () {
-        if (seekTo && seekTo >= 8) { try { av.seekTo(seekTo * 1000); } catch (e) {} }
+        applyPreferredAudioTrack();
+        if (seekTo && seekTo >= 8) { try { av.seekTo(Math.floor(seekTo * 1000), function () {}, function () {}); } catch (e) {} }
         av.play();
         player.playing = true;
         setPlayBtnUi(true);
@@ -4142,12 +4368,83 @@ button, input {
     return (v && v.currentTime) ? v.currentTime : 0;
   }
 
+  function isPreferredAudioMatch(langOrName, pref) {
+    var s = String(langOrName || '').toLowerCase();
+    if (!s || pref === 'orig') return false;
+    if (pref === 'hi') return /\b(hi|hin|hindi)\b|हिन्दी|हिंदी/.test(s);
+    if (pref === 'en') return /\b(en|eng|english)\b/.test(s);
+    return false;
+  }
+
+  function applyPreferredAudioTrack() {
+    if (player.audioAutoSelected) return;
+    var pref = state.settings.defaultAudio || 'hi';
+    if (pref === 'orig') return;
+    var video = document.getElementById('video-el');
+    try {
+      // 1) HLS.js
+      if (player.hlsInst && Array.isArray(player.hlsInst.audioTracks) && player.hlsInst.audioTracks.length > 1) {
+        for (var hi = 0; hi < player.hlsInst.audioTracks.length; hi++) {
+          var ht = player.hlsInst.audioTracks[hi];
+          if (isPreferredAudioMatch((ht.lang || '') + ' ' + (ht.name || ''), pref)) {
+            player.hlsInst.audioTrack = hi;
+            player.audioIndex = hi;
+            player.audioAutoSelected = true;
+            showToast('Audio: ' + (ht.name || (pref === 'hi' ? 'Hindi' : 'English')));
+            return;
+          }
+        }
+      }
+      // 2) Samsung AVPlay
+      if (player.useAvplay && window.webapis && window.webapis.avplay) {
+        var tracks = window.webapis.avplay.getTotalTrackInfo() || [];
+        for (var ai = 0; ai < tracks.length; ai++) {
+          var tk = tracks[ai];
+          if (!tk || String(tk.type).toUpperCase() !== 'AUDIO') continue;
+          var meta = {};
+          try { meta = JSON.parse(tk.extra_info || '{}'); } catch (pe) {}
+          var label = (meta.language || '') + ' ' + (meta.track_lang || '') + ' ' + (meta.name || '');
+          if (isPreferredAudioMatch(label, pref)) {
+            window.webapis.avplay.setSelectTrack('AUDIO', tk.index);
+            player.audioIndex = tk.index;
+            player.audioAutoSelected = true;
+            showToast('Audio: ' + (pref === 'hi' ? 'Hindi' : 'English'));
+            return;
+          }
+        }
+      }
+      // 3) HTML5 <video>.audioTracks
+      if (video && video.audioTracks && video.audioTracks.length > 1) {
+        for (var vi = 0; vi < video.audioTracks.length; vi++) {
+          var vt = video.audioTracks[vi];
+          if (isPreferredAudioMatch((vt.language || '') + ' ' + (vt.label || ''), pref)) {
+            for (var x = 0; x < video.audioTracks.length; x++) video.audioTracks[x].enabled = (x === vi);
+            player.audioIndex = vi;
+            player.audioAutoSelected = true;
+            showToast('Audio: ' + (vt.label || (pref === 'hi' ? 'Hindi' : 'English')));
+            return;
+          }
+        }
+      }
+    } catch (e) {}
+  }
+
+  function avCanControl(av) {
+    try {
+      var st = String(av.getState ? av.getState() : '');
+      return st === 'PLAYING' || st === 'PAUSED' || st === 'READY';
+    } catch (e) { return true; }
+  }
+
   function seekAbsolute(targetSec) {
     var dur = getMediaDuration();
     if (!dur || !isFinite(dur) || dur <= 0) return;
     var clamped = Math.max(0, Math.min(dur - 1, targetSec));
     if (player.useAvplay && window.webapis && window.webapis.avplay) {
-      try { window.webapis.avplay.seekTo(Math.floor(clamped * 1000)); } catch (e) {}
+      var av = window.webapis.avplay;
+      if (avCanControl(av)) {
+        try { av.seekTo(Math.floor(clamped * 1000), function () {}, function () {}); } catch (e) {}
+      }
       player.curTime = clamped;
     } else {
       var video = document.getElementById('video-el');
@@ -4197,25 +4494,43 @@ button, input {
 
   function togglePlayPause() {
     if (player.useAvplay && window.webapis && window.webapis.avplay) {
+      var av = window.webapis.avplay;
+      if (!avCanControl(av)) { showOsd(); return; }
       try {
-        if (player.playing) { window.webapis.avplay.pause(); player.playing = false; setPlayBtnUi(false); saveWatchProgress(); }
-        else { window.webapis.avplay.play(); player.playing = true; setPlayBtnUi(true); }
+        var avSt = String(av.getState ? av.getState() : '');
+        if (avSt === 'PLAYING' || (!avSt && player.playing)) {
+          av.pause(); player.playing = false; setPlayBtnUi(false); saveWatchProgress();
+        } else {
+          av.play(); player.playing = true; setPlayBtnUi(true);
+        }
       } catch (e) {}
       showOsd();
       return;
     }
     var video = document.getElementById('video-el');
-    if (video.paused) { video.play(); setPlayBtnUi(true); }
-    else { video.pause(); setPlayBtnUi(false); saveWatchProgress(); }
+    if (video.paused) {
+      var pr = video.play();
+      if (pr && typeof pr.catch === 'function') pr.catch(function () {});
+      setPlayBtnUi(true);
+    } else {
+      video.pause(); setPlayBtnUi(false); saveWatchProgress();
+    }
     showOsd();
   }
 
   function seekRelative(delta) {
     if (player.useAvplay && window.webapis && window.webapis.avplay) {
-      try {
-        var nextMs = Math.max(0, (player.curTime + delta) * 1000);
-        window.webapis.avplay.seekTo(nextMs);
-      } catch (e) {}
+      var av = window.webapis.avplay;
+      if (avCanControl(av)) {
+        try {
+          var dur = player.durTime || 0;
+          var target = Math.max(0, (player.curTime || 0) + delta);
+          if (dur > 0) target = Math.min(dur - 1, target);
+          av.seekTo(Math.floor(target * 1000), function () {}, function () {});
+          player.curTime = target;
+          updatePlayerBar(target, dur, 0);
+        } catch (e) {}
+      }
       showOsd();
       return;
     }
@@ -4435,10 +4750,15 @@ button, input {
     document.getElementById('p-mute').onclick = function () {
       player.muted = !player.muted;
       video.muted = player.muted;
+      if (player.useAvplay && window.tizen && tizen.tvaudiocontrol && tizen.tvaudiocontrol.setMute) {
+        try { tizen.tvaudiocontrol.setMute(player.muted); } catch (me) {}
+      }
       this.textContent = player.muted ? 'Unmute' : 'Mute';
       showToast(player.muted ? 'Muted' : 'Unmuted');
     };
     document.getElementById('p-back').onclick = closePlayer;
+    var topBack = document.getElementById('p-top-back');
+    if (topBack) topBack.onclick = closePlayer;
     document.getElementById('btn-err-back').onclick = closePlayer;
     document.getElementById('btn-retry-proxy').onclick = function () {
       player.fallbackTried = {};
@@ -4466,8 +4786,58 @@ button, input {
       var next = speeds[(speeds.indexOf(player.speed) + 1) % speeds.length];
       player.speed = next;
       video.playbackRate = next;
+      if (player.useAvplay && window.webapis && window.webapis.avplay && webapis.avplay.setSpeed) {
+        try { webapis.avplay.setSpeed(next); } catch (se) {}
+      }
       this.textContent = next + 'x';
       showToast('Speed: ' + next + 'x');
+    };
+    document.getElementById('p-quality').onclick = function () {
+      var opts = [];
+      // 1) HLS.js adaptive quality levels
+      if (player.hlsInst && Array.isArray(player.hlsInst.levels) && player.hlsInst.levels.length > 0) {
+        opts.push({ label: 'Auto (Adaptive)', sub: 'Adjusts to network speed', active: player.hlsInst.currentLevel === -1, kind: 'hls', idx: -1 });
+        for (var li = 0; li < player.hlsInst.levels.length; li++) {
+          var lv = player.hlsInst.levels[li];
+          var hLabel = lv.height ? (lv.height + 'p') : ('Level ' + (li + 1));
+          var br = lv.bitrate ? (Math.round(lv.bitrate / 1000) + ' kbps') : '';
+          opts.push({ label: hLabel, sub: br, active: player.hlsInst.currentLevel === li, kind: 'hls', idx: li });
+        }
+        opts.sort(function (a, b) {
+          if (a.idx === -1) return -1;
+          if (b.idx === -1) return 1;
+          return (parseInt(b.label, 10) || 0) - (parseInt(a.label, 10) || 0);
+        });
+      }
+      // 2) Multiple stream quality options in player.streams
+      else if (player.streams && player.streams.length > 1) {
+        for (var si = 0; si < player.streams.length; si++) {
+          var st = player.streams[si];
+          opts.push({
+            label: st.quality || st.server || ('Source ' + (si + 1)),
+            sub: (st.server || '') + (st.type ? (' \u2022 ' + st.type.toUpperCase()) : ''),
+            active: si === player.streamIndex,
+            kind: 'stream',
+            idx: si
+          });
+        }
+      }
+      if (opts.length === 0) {
+        showToast('Only 1 quality available from this source');
+        return;
+      }
+      openModal('Select Video Quality', opts, function (choice) {
+        var picked = opts[choice];
+        if (!picked) return;
+        if (picked.kind === 'hls' && player.hlsInst) {
+          player.hlsInst.currentLevel = picked.idx;
+          player.hlsLevel = picked.idx;
+          showToast('Quality: ' + picked.label);
+        } else if (picked.kind === 'stream') {
+          loadStreamAt(picked.idx, player.useProxy, getMediaCurrentTime());
+          showToast('Switching to ' + picked.label + '...');
+        }
+      });
     };
     var openSourcePicker = function () {
       var opts = player.streams.map(function (s, i) {
@@ -4657,7 +5027,7 @@ button, input {
       var osdEl = document.getElementById('player-osd');
       var osdHidden = osdEl.classList.contains('hidden-osd');
       showOsd();
-      if (code === 10252 || code === 415 || code === 19) { e.preventDefault(); return togglePlayPause(); }
+      if (code === 10252 || code === 415 || code === 19 || code === 32) { e.preventDefault(); return togglePlayPause(); }
       if (code === 413) { e.preventDefault(); return closePlayer(); }
       if (code === 412) { e.preventDefault(); return seekRelative(-15); }
       if (code === 417) { e.preventDefault(); return seekRelative(15); }
@@ -4893,6 +5263,7 @@ button, input {
               state.settings.seedIndex = typeof res.kv.settings.seedIndex === 'number' ? res.kv.settings.seedIndex : state.settings.seedIndex;
               state.settings.playerEngine = res.kv.settings.playerEngine || state.settings.playerEngine;
               state.settings.proxyMode = res.kv.settings.proxyMode || state.settings.proxyMode;
+              state.settings.defaultAudio = res.kv.settings.defaultAudio || state.settings.defaultAudio;
               state.settings.sidebarCollapsed = Boolean(res.kv.settings.sidebarCollapsed);
               applyTheme();
             }

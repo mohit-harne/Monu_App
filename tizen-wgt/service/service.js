@@ -33,7 +33,7 @@
     return;
   }
 
-  var SERVICE_VERSION = '1.9.0';
+  var SERVICE_VERSION = '2.0.0';
   var MONU_REPO = 'mohit-harne/Monu_App';
   var DEFAULT_PORTS = [8787, 8788, 8789, 8790];
   var activePort = 8787;
@@ -1938,11 +1938,36 @@
       Crypto: CryptoShim,
       commonHeaders: assignObj({}, COMMON_HEADERS),
       getBaseUrl: function (pv) {
-        var entry = storeData.baseUrlCache[pv];
+        var key = pv || record.value;
+        var entry = storeData.baseUrlCache[key];
         if (entry && entry.url && Date.now() - entry.time < 3600000) {
           return PromiseImpl.resolve(entry.url);
         }
-        return PromiseImpl.resolve('');
+        // Dynamically resolve domain map from the installed provider's own source repository (no hardcoded third-party repos!)
+        var srcBase = String(record.sourceUrl || '').replace(/\/+$/, '');
+        if (!srcBase) return PromiseImpl.resolve('');
+        var cdnBase = toJsDelivrBase(srcBase) || srcBase;
+        var candidates = [
+          cdnBase + '/domains.json',
+          srcBase + '/domains.json',
+          cdnBase + '/modflix.json',
+          srcBase + '/modflix.json'
+        ];
+        return fetchTextWithFallback(candidates, 8000).then(function (resp) {
+          var map = safeJsonParse(resp.text, null);
+          if (map && typeof map === 'object') {
+            var val = map[key] || map[String(key).toLowerCase()] || map[record.value];
+            var foundUrl = typeof val === 'string' ? val : (val && typeof val.url === 'string' ? val.url : '');
+            if (foundUrl) {
+              storeData.baseUrlCache[key] = { url: foundUrl.replace(/\/+$/, ''), time: Date.now() };
+              scheduleSaveStore();
+              return foundUrl.replace(/\/+$/, '');
+            }
+          }
+          return '';
+        }).catch(function () {
+          return '';
+        });
       },
       getCookies: function (targetUrl) {
         return PromiseImpl.resolve(getCookiesMap(author, targetUrl));
